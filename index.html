@@ -1473,7 +1473,7 @@ const AG={
   owns:'Venture Assessment, the venture score and the Performance read. The scorecard, the Finding and the capability need.',
   alone:['Request and extract from documents','Score desirability, viability, feasibility and impact','Set confidence and classify development stage','Produce the scored profile, and a gated Finding where evidence clears the gate'],
   esc:['A score you dispute','Two documents that disagree materially','A stage regression that would restaff the team'],
-  subs:[['Document extraction','Reads what you upload and pulls the evidence out.'],['Desirability scorer','Do people want this, and can you win them?'],['Viability scorer','Does the money work, and keep working as you grow?'],['Feasibility scorer','Can you build and run this? Team and context sit here.'],['Impact scorer','What does the business do beyond making money?'],['Stage classification','Places the venture on its development stage.'],['Capability derivation','Names the roles and skills the venture is missing.'],['Finding synthesis and gate','Writes the Finding only when the evidence clears the gate.'],['Performance ingestion','Brings live performance data into the standing read.']],
+  subs:[['Document extraction','Reads what you upload and pulls the evidence out.'],['Desirability scoring','Do people want this, and can you win them?'],['Viability scoring','Does the money work, and keep working as you grow?'],['Feasibility scoring','Can you build and run this? Team and context sit here.'],['Impact scoring','What does the business do beyond making money?'],['Stage classification','Places the venture on its development stage.'],['Capability derivation','Names the roles and skills the venture is missing.'],['Finding synthesis and gate','Writes the Finding only when the evidence clears the gate.'],['Performance ingestion','Brings live performance data into the standing read.']],
   chats:[['Initial assessment','Your free Venture Assessment, shaped to your stage: four dimensions, the Finding, the capability need and your team preview. Same judge as any paying venture.',null,'Complete · 48 / 100'],['Venture Performance','The Performance read: your operating data from the systems Setup connects.',null,'Waiting for connected systems'],['Venture score','The reassessment at investment readiness, and what moved since the first one.',null,'Complete · 60 / 100']],
   chips:['Walk me through the 60/100','What would move my score most?','Why are three measures excluded?','Run a reassessment']},
  build:{n:'Build',role:'Builds the venture',cl:'core',st:'active',now:'Tactical plan · business intelligence',
@@ -3978,6 +3978,21 @@ body.on-agents #stage{background:radial-gradient(1200px 700px at 70% -10%,rgba(1
 #home .h-twin{top:calc(50% - 16px)!important}
 body.on-agents #stage{background:radial-gradient(900px 620px at 58% 52%,rgba(250,249,246,.045),transparent 70%),radial-gradient(1100px 600px at 50% 60%,rgba(198,255,52,.035),transparent 70%),var(--void)!important}
 @media (max-width:900px){#home .h-twin{top:50%!important}}
+/* v3.5: a round, compact progress dial */
+.vf-svg.vf-cv2{width:54px!important;height:54px!important;flex:0 0 54px!important}
+.vf2-n{left:64px!important}
+@media (max-width:640px){.vf-svg.vf-cv2{width:46px!important;height:46px!important;flex-basis:46px!important}.vf2-n{left:56px!important}}
+/* usage */
+.use{padding:10px 10px 8px;border-radius:12px;background:rgba(244,246,238,.03);border:1px solid var(--edge);margin:4px 0 6px}
+.use-h{display:flex;justify-content:space-between;align-items:baseline}.use-h .lbl{padding:0!important;font-size:9.5px}.use-r{font-size:10.5px;color:var(--graph)}
+.use-v{display:flex;align-items:baseline;gap:8px;margin-top:6px}.use-v b{font-size:20px;color:var(--bone)}.use-v span{font-size:12px;color:var(--graph)}
+.use-bar{position:relative;height:6px;border-radius:4px;background:var(--c600);margin:8px 0 6px}.use-bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:linear-gradient(90deg,var(--acid),var(--lime))}
+.use-bar em{position:absolute;top:-3px;width:2px;height:12px;background:var(--pale);border-radius:1px}
+.use-s{font-size:11.5px;color:var(--dim)}.use-s b{color:var(--pale);font-family:var(--f-mono);font-weight:500}
+.use-u{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--graph)}.use-u b{color:var(--bone);margin-right:4px}
+.use-by{display:flex;flex-direction:column;gap:4px;margin-top:10px}.use-by div{display:grid;grid-template-columns:24px 110px 1fr 36px;gap:8px;align-items:center;font-size:12px}
+.use-by .ap-av,.use-by .ap-av img{width:22px;height:22px}.use-by b{text-align:right;font-size:11.5px}
+.use-n{margin-top:8px;font-size:10.5px;color:var(--graph);line-height:1.45}
 </style>
 <script>
 /* =====================================================================
@@ -4009,7 +4024,7 @@ V3.hmiEv=(k)=>{V3.hmi[k]=(V3.hmi[k]||0)+1;document.dispatchEvent(new CustomEvent
   dealflow:['Proposes, you confirm','Close to deterministic: every deal move is proposed and confirmed by you.'],
   dealterms:['Escalates every proposal','Nothing reaches an investor without you.'],
   investorrel:['Escalates every release','Every update and every governance action comes to you.'],
-  market:['Highly autonomous','Watches and cites on its own; anything that would change the case goes to the owning senior.'],
+  market:['Works on its own within its remit','Watches and cites; anything that would change the case goes to the owning senior, through Aether.'],
   presence:['Escalates everything that leaves','Every post, message and invitation stops for you.']};
  Object.entries(A).forEach(([k,v])=>Object.assign(AG[k],{auto:v[0],autoD:v[1],ver:'1.0.0',owner:'QuidQuo agent team · the CTO'}));
  /* Build is one conversation: the modules are topics inside it, and its specialists show as a run trace */
@@ -4032,7 +4047,7 @@ V3.hmiEv=(k)=>{V3.hmi[k]=(V3.hmi[k]||0)+1;document.dispatchEvent(new CustomEvent
  AG.identity.alone=AG.identity.alone.map(x=>x.replace('verified','evidenced'));
  AG.investorrel.owns='Investor Relations. Holders after the close, on QuidQuo or outside it: holdings, Sealed updates, information requests and governance actions.';
  AG.dealflow.d='Holds the raise from the target list to a closed round. Proposes every move with a structured reason; you confirm it.';
- AG.dealflow.subs=[['Target list','Organisations first, from what each firm publishes, with sources. You approve the list.'],['Fit scoring','Scores each target against stage, sector and size.'],['Data room access','Grants by section, by verified link, metered and revocable.'],['Closing and milestone tracking','Terms agreed, documents signed, funds received, receipt confirmed.']];
+ AG.dealflow.subs=[['Target list','Organisations first, from what each firm publishes, with sources. You approve the list.'],['Fit scoring','Scores each target against stage, sector and size.'],['Data room access','Grants by section, by an email-verified link, metered and revocable.'],['Closing and milestone tracking','Terms agreed, documents signed, funds received, receipt confirmed.']];
 })();
 
 /* ---------- the venture ---------- */
@@ -4045,7 +4060,7 @@ FEED.splice(0,FEED.length,
  {ag:'build',k:'wait',t:'Accounting is still not connected',b:'Runway, burn multiple and gross margin stay \u201cnot yet known\u201d until it is. Connecting reads invoices and bank feeds only; anything it would write asks first.',tm:'2d',acts:[['Open connectors',"openConnectors()"]]},
  {ag:'build',k:'done',t:'Ownership view refreshed through the next round',b:'Option pool 12% from the hiring plan, the pre-seed instrument as received, a seed round at a typical dilution. Illustrative: counsel confirms before any figure is used outside.',tm:'1d',acts:[['Open readiness',"openStage('s9')"]]},
  {ag:'dealflow',k:'done',t:'Tarek Mansour declined: stage mismatch',b:'Recorded with its structured reason and confirmed by you on day 160. Nothing is deleted; the deal keeps its history.',tm:'day 160',acts:[]},
- {ag:'dealflow',k:'done',t:'Data room shared with Basalt Seed Fund',b:'Summary and Financial plan, Sealed, by verified link for 30 days. Basalt opened the Summary on day 151.',tm:'day 150',acts:[['Open access',"openPipeline()"]]},
+ {ag:'dealflow',k:'done',t:'Data room shared with Basalt Seed Fund',b:'Summary and Financial plan, Sealed, by an email-verified link for 30 days. Basalt opened the Summary on day 151.',tm:'day 150',acts:[['Open access',"openPipeline()"]]},
  {ag:'market',k:'done',t:'A regional cold-chain operator announced a seed round',b:'Sent to Deal Flow: a competitor\u2019s raise. Source: Regional Venture Wire (fictional), day 145.',tm:'day 145',acts:[['Ask Market',"openChat('market')"]]},
  {ag:'staffing',k:'done',t:'The raise seniors joined your team',b:'Deal Flow, Deal Terms and Investor Relations, on Full team, confirmed by you once the founders\u2019 agreement was signed and the company formed.',tm:'day 141',acts:[]},
  {ag:'assessment',k:'done',t:'Re-scored after the second pilot renewed: 52 / 100 at 0.44',b:'Customer retention moved from held back to 1 of 2 pilots renewed (earned). Monthly recurring revenue did not move: no subscriber yet.',tm:'day 120',acts:[['Read it',"openStage('s10')"]]});
@@ -4055,7 +4070,7 @@ WORK.splice(0,WORK.length,
  {ag:'dealflow',now:'Pipeline across 32 targets',d:'Basalt\u2019s terms are in · Mariam in conversation',p:.62,run:1},
  {ag:'build',now:'Dilution through the next round',d:'Spreadsheet specialist · from the ownership events',p:.7,run:1,par:1},
  {ag:'market',now:'Standing watch',d:'3 curated sources · cited and dated',p:.4,run:1,bg:1,par:1},
- {ag:'presence',now:'Public venture page',d:'Live · investors see more only by verified link',p:1,run:0},
+ {ag:'presence',now:'Public venture page',d:'Live · investors see more only by an email-verified link',p:1,run:0},
  {ag:'identity',now:'Profiles re-read on Monday',d:'3 founders · agreement signed day 130',p:1,run:0},
  {ag:'investorrel',now:'Waiting for the close',d:'Opens at the four closing milestones',p:0,run:0},
  {ag:'assessment',now:'Watching for evidence',d:'Re-scores on the first subscriber',p:1,run:0});
@@ -4083,7 +4098,7 @@ LIVE.splice(0,LIVE.length,
  Object.assign(S('s10'),{status:'done',pct:1,sum:'Where the venture stands: 52 / 100 at 0.44, re-scored on day 120 after the second pilot renewed. Customer retention moved (earned). Monthly recurring revenue did not move (structural).',kpis:[['52','Score / 100'],['0.44','Confidence'],['+4','Since day 1']],flags:[]});
  Object.assign(S('s13'),{status:'empty',pct:0,sum:'No holders yet. Investor Relations takes over at the close, after four milestones: terms agreed, documents signed, funds received, receipt confirmed by the founders. Holders outside QuidQuo receive Sealed updates by link.',kpis:[['0','Holders'],['0 / 4','Closing milestones'],['Sealed','Every update']],flags:[]});
  Object.assign(S('s14'),{status:'live',pct:1,sum:'A standing watch on three curated sources. Every item cited and dated, with the reason it was chosen. No named people to approach: organisations only.',kpis:[['3','Curated sources'],['3','Items on record'],['1','Sent to Deal Flow']],flags:[]});
- Object.assign(S('s15'),{status:'live',pct:.7,sum:'A public venture page, live: investors see more only by verified link. Every published claim links to evidence on record, and every post can be unpublished, edited or deleted.',kpis:[['1','Public page'],['1','Post published'],['3','Undo paths']],flags:[]});
+ Object.assign(S('s15'),{status:'live',pct:.7,sum:'A public venture page, live: investors see more only by an email-verified link. Every published claim links to evidence on record, and every post can be unpublished, edited or deleted.',kpis:[['1','Public page'],['1','Post published'],['3','Undo paths']],flags:[]});
 })();
 
 /* ---------- plans, kits and capacity (PL_08, set 16 Dec 2026) ---------- */
@@ -4114,7 +4129,7 @@ Object.assign(GREET,{
  dealterms:'Basalt\u2019s terms are read, five provisions. Three are usual for this stage; two are questions for counsel. Nothing leaves without you.',
  investorrel:'No holders yet. I take over at the close: four milestones, then Sealed updates to holders, on QuidQuo or outside it.',
  market:'I watch three curated sources for Sanad. Every item is cited and dated, and I say why I chose it.',
- presence:'Your public venture page is live. Investors see more only by verified link. Nothing leaves without your approval.'});
+ presence:'Your public venture page is live. Investors see more only by an email-verified link. Nothing leaves without your approval.'});
 SCOL.empty='#8A8A85';SLAB.empty='Empty';
 
 /* =====================================================================
@@ -4240,7 +4255,7 @@ V3.renderVitals=function(){
   host.innerHTML='<button class="st vlab" onclick="V3.hmiInfo(this)"><span class="lbl">Human–Machine Index '+I.info+'</span><span class="vl-s">counts on this record</span></button>'+
    [['Confirmed',h.confirmed,''],['Declined',h.declined,''],['Corrected',h.corrected,''],['Stopped',h.stopped,'']].map(x=>'<div class="st"><span class="lbl">'+x[0]+'</span><b class="mono">'+x[1]+'</b></div>').join('')+
    '<div class="st"><span class="lbl">Working now</span><b class="mono">'+WORK.filter(w=>w.run).length+'</b><span class="dl">'+WORK.filter(w=>w.par).length+' in parallel</span></div>'+
-   '<button class="st" onclick="openKit()"><span class="lbl">Capacity</span><b style="font-size:14px">Inside estimate</b><span class="dl">pool 3,992 credits</span></button>';
+   '<button class="st" onclick="openKit()"><span class="lbl">Capacity</span><b class="mono" style="font-size:14px">'+(V3.USE?V3.USE.used.toLocaleString('en-US'):'')+'</b><span class="dl">of 3,992 credits</span></button>';
  }
 };
 renderStats=V3.renderVitals;
@@ -4256,8 +4271,8 @@ V3.briefHTML=function(){
  const it=(x,i,kind)=>'<div class="br-i'+(kind==='thr'?' thr':'')+'" data-k="'+kind+'" data-i="'+i+'"><span class="ap-av"><img src="'+img(x.ag)+'" alt=""></span><div style="min-width:0;flex:1">'+(x.thr?'<div class="br-thr">Threshold · '+x.thr+'</div>':'')+'<div class="t">'+x.t+'</div><div class="b">'+x.b+'</div>'+
   (x.act?'<div class="br-a">'+(kind==='thr'?'<button class="mini" data-yes>'+x.act+'</button><button class="mini ghost" data-no>Not now</button><button class="mini ghost" onclick="'+x.open+'">Open</button>':'<button class="mini" onclick="'+x.open+'">'+x.act+'</button>')+'</div>':'')+'</div></div>';
  const nDec=B.thr.length+B.you.length;
- return '<header class="actp-h"><div class="br-h"><span class="br-ae"><img src="'+img('aether')+'" alt=""></span><div style="min-width:0;flex:1"><div class="actp-t">Morning briefing</div><div class="br-s">Day '+V3.day+' · written by Aether · '+(q?'nothing new':nDec+' decisions')+'</div></div><button class="mini ghost" id="brQuiet" title="See what a quiet morning looks like">'+(q?'Back to today':'Quiet day')+'</button></div></header>'+
-  '<div class="actp-b br-b">'+(q?'<div class="br-quiet"><div class="lbl">Today</div><p>Nothing new since yesterday.</p><span>Your team is working. Nothing has reached a threshold, and nothing needs you. I will tell you when something does.</span></div>':
+ return '<header class="actp-h"><div class="br-h"><span class="br-ae"><img src="'+img('aether')+'" alt=""></span><div style="min-width:0;flex:1"><div class="actp-t">Morning briefing</div><div class="br-s">Day '+V3.day+' · written by Aether · '+(q?'nothing new':'what moved, what waits, what needs you')+'</div></div><button class="mini ghost" id="brQuiet" title="See what a quiet morning looks like">'+(q?'Back to today':'Quiet day')+'</button></div></header>'+
+  '<div class="actp-b br-b">'+(q?'<div class="br-quiet"><div class="lbl">Today</div><p>Nothing new since yesterday.</p></div>':
   '<div class="ap-lbl"><span class="lbl">Needs your confirmation</span><span class="lbl" style="color:var(--hold)">'+B.thr.length+'</span></div>'+B.thr.map((x,i)=>it(x,i,'thr')).join('')+
   '<div class="ap-lbl"><span class="lbl">What moved</span></div>'+B.moved.map((x,i)=>it(x,i,'m')).join('')+
   '<div class="ap-lbl"><span class="lbl">What is waiting</span></div>'+B.waiting.map((x,i)=>it(x,i,'w')).join('')+
@@ -4417,7 +4432,7 @@ entryAuth=function(){
  $('#afF',el).onsubmit=e=>{e.preventDefault();if($('.af-tabs .on',el).dataset.m==='in')finishEntry('Signed in.');else openEntry('consent');};
  $('#afExist',el).onclick=()=>{$('#afS',el).innerHTML='Sign in with the login you already have. The invitation joins it to <b>Sanad</b>, whatever address it went to.';$('.af-tabs [data-m="in"]',el).click();$('#afGo',el).textContent='Sign in and accept the invitation';$('#afF',el).onsubmit=e=>{e.preventDefault();openEntry('consent');};};
  $('#afReq',el).onclick=()=>{const c=$('.af-card',el);c.innerHTML='<div class="lbl" style="color:var(--acid)">How access works</div><h1 style="margin-top:6px">Request access</h1><p class="af-sub">QuidQuo opens by invitation while it is in closed beta.</p>'+
-   '<ol class="req-path">'+[['Request access','On the QuidQuo page: your name, your venture and how you heard of us. Nothing else.'],['We read it','A person on the QuidQuo team reads every request. Requests are held apart until an invitation is sent.'],['Your invitation','An email with a link for you, or a co-founder\u2019s link if they invited you.'],['Create your account','With Google, LinkedIn, email, or a QuidQuo login you already have.']].map((x,i)=>'<li><span class="mono">'+(i+1)+'</span><div><b>'+x[0]+'</b><small>'+x[1]+'</small></div></li>').join('')+'</ol>'+
+   '<ol class="req-path">'+[['Request access','On the QuidQuo page: your name, your venture and how you heard of us. Nothing else.'],['Read by the QuidQuo team','A person on the QuidQuo team reads every request. Requests are held apart until an invitation is sent.'],['Your invitation','An email with a link for you, or a co-founder\u2019s link if they invited you.'],['Create your account','With Google, LinkedIn, email, or a QuidQuo login you already have.']].map((x,i)=>'<li><span class="mono">'+(i+1)+'</span><div><b>'+x[0]+'</b><small>'+x[1]+'</small></div></li>').join('')+'</ol>'+
    '<button class="btn pri" style="width:100%;justify-content:center" onclick="openEntry(\'auth\')">Back to my invitation</button>';};
 };
 
@@ -4434,9 +4449,9 @@ entryConsent=function(){
  const raw='<div class="ov-b"><div class="cns2">'+V3.miniHTML('Walls drawn','The data walls, drawn by role')+'<div class="lbl" style="color:var(--acid)">Before we begin</div><h1>What QuidQuo holds, and why</h1><p class="cns-lead">Your team works from what you tell it and what it can evidence, so QuidQuo holds real information about you and Sanad. Read this once; you can come back to it in Profile.</p>'+
   '<div class="cns-law"><span>PDPL</span><p>Egypt\u2019s Personal Data Protection Law asks us to tell you what we hold, why and on what basis. <a href="#" onclick="return false">Your rights</a> · <a href="#" onclick="return false">How long we keep data</a> · <a href="#" onclick="return false">Who processes it</a></p></div>'+
   '<div class="cns-g"><div class="lbl">What we hold · information</div>'+CONSENT.map((c,i)=>c.req?row(c,i):'').join('')+'</div>'+
-  '<div class="cns-g"><div class="lbl">Who sees what · the walls, by role</div><div class="walls">'+[['Founders (Nour, Hany)','The whole venture record'],['Salma, recorded by proxy','Nothing until she is invited'],['Investors you log','Only what you grant, section by section, by verified link'],['QuidQuo\u2019s agents','This venture only, one run at a time']].map(w=>'<div class="wall"><b>'+w[0]+'</b><span>'+w[1]+'</span></div>').join('')+'</div></div>'+
+  '<div class="cns-g"><div class="lbl">Who sees what · the walls, by role</div><div class="walls">'+[['Founders (Nour, Hany)','The whole venture record'],['Salma, recorded by proxy','Nothing until she is invited'],['Investors you log','Only what you grant, section by section, by an email-verified link'],['QuidQuo\u2019s agents','This venture only, one run at a time']].map(w=>'<div class="wall"><b>'+w[0]+'</b><span>'+w[1]+'</span></div>').join('')+'</div></div>'+
   '<div class="cns-g"><div class="lbl">Asked once · off unless you say yes</div>'+CONSENT.map((c,i)=>c.req?'':row(c,i)).join('')+'</div>'+
-  '<div class="cns-never"><b>What we will never do without asking you again</b><p>Show your venture to an investor. Every share is a permission you grant, scoped to named sections, metered and revocable in one click. We do not sell data, we do not run ads, and no agent takes an irreversible action for you.</p></div>'+
+  '<div class="cns-never"><b>What we will never do without asking you again</b><p>Show your venture to an investor. Every share is a permission you grant, scoped to named sections, metered and revocable in one click. QuidQuo does not sell data or run ads, and no agent takes an irreversible action for you.</p></div>'+
   '<button class="btn pri cns-go" id="cnsGo">I have read this · continue</button><p class="cns-foot">Change your choices at any time in Profile, and export or delete everything we hold.</p></div></div>';
  const el=ovShell({entry:1,raw});V3.mountMini(el);
  $$('.cns-r:not(.req)',el).forEach(b=>b.onclick=()=>{b.classList.toggle('on');$('.sw',b).classList.toggle('on');});
@@ -4508,7 +4523,7 @@ V3.scanHTML=function(){const S=V3.SCAN;
   (S.at>=2?'<h4 style="margin-top:16px">The market, counted from source</h4>'+V3.bridge():'')+
   (S.at>=3?'<h4 style="margin-top:16px">Absences · left empty, never scored zero</h4><div class="uns">'+[['Revenue retention','No subscriber yet','A first subscriber, or a renewed pilot'],['Unit economics','No recurring revenue','Three months of subscription revenue']].map(u=>'<div class="un"><b>'+u[0]+'</b><span>'+u[1]+'</span><small>Would fill it: '+u[2]+'</small></div>').join('')+'</div>':'')+
   (S.at>=4?'<h4 style="margin-top:16px">Scored · 48 / 100 at 0.38</h4><div class="dims">'+[['Desirability',55,.45],['Viability',36,.25],['Feasibility',52,.42],['Impact',46,.35]].map(d=>'<div class="dim"><div class="lbl">'+d[0]+'</div><div class="v">'+d[1]+'</div><div class="c">confidence '+d[2].toFixed(2)+'</div><div class="bar band2"><i style="width:'+d[1]+'%"></i><b style="left:'+Math.max(0,d[1]-(1-d[2])*30)+'%;width:'+(1-d[2])*60+'%"></b></div></div>').join('')+'</div><div class="held"><b>Customer retention · held back</b><span>Not enough evidence yet: neither pilot renewed and there is no subscriber.</span></div>':'')+
-  (S.at>=5?'<div class="od-call"><b>The Finding</b><p>Nobody has yet paid for the subscription the model sells.</p><small>Why it matters: the model rests on a monthly subscription per vehicle; the only payments were one-off pilots. What would change it: a renewed pilot, or a first subscriber.</small><div class="rail">'+[['Two paid pilots at USD 1,800 each, neither renewed','Primary'],['Eleven customer interviews','Interview'],['No subscriber yet','Primary'],['9,000 vehicles counted in three countries','Supported'],['Willingness to pay USD 20 per vehicle','Estimated'],['Retention after a paid pilot','Gap']].map(e=>'<span class="ev '+e[1].toLowerCase()+'"><i></i>'+e[0]+'<em>'+e[1]+'</em></span>').join('')+'</div><div class="seal-l">'+I.seal+' Sealed · QQ-SND-0001 · model strongest-model@seed</div></div>'+
+  (S.at>=5?'<div class="od-call"><b>The Finding</b><p>Nobody has yet paid for the subscription the model sells.</p><small>Why it matters: the model rests on a monthly subscription per vehicle; the only payments were one-off pilots. What would change it: a renewed pilot, or a first subscriber.</small><div class="rail">'+[['Two paid pilots at USD 1,800 each, neither renewed','Primary'],['Eleven customer interviews','Interview'],['No subscriber yet','Primary'],['9,000 vehicles counted in three countries','Supported'],['Willingness to pay USD 20 per vehicle','Estimated'],['Retention after a paid pilot','Gap']].map(e=>'<span class="ev '+e[1].toLowerCase()+'"><i></i>'+e[0]+'<em>'+e[1]+'</em></span>').join('')+'</div><div class="seal-l">'+I.seal+' Sealed on QuidQuo · QQ-SND-0001 · model strongest-model@seed</div></div>'+
    '<div class="od-call w"><b>Confidence 0.38 is below 0.40</b><p>Assessment stops here and says so. The raise materials stay blocked, and this read shows as uncertain until more evidence arrives. A renewed pilot, or connected accounting, would raise it.</p></div>':'');};
 V3.bridge=function(){const W=420,H=150,max=7e6,sc=v=>v/max*(H-36),bars=[['Deck claim',7e6,0,'claim'],['Logistics outside cold chain',-4.1e6,7e6,'neg'],['Outside pharma distribution',-0.7e6,2.9e6,'neg'],['Counted',2.2e6,0,'count']],bw=72,gap=(W-bars.length*bw)/(bars.length+1);
  return '<div class="od-tw"><svg viewBox="0 0 '+W+' '+(H+34)+'" style="width:100%;max-width:460px" role="img" aria-label="From USD 7M claimed to USD 2.2M counted">'+bars.map((b,i)=>{const x=gap+i*(bw+gap),v=Math.abs(b[1]),top=b[3]==='neg'?H-sc(b[2]):H-sc(b[1]),h=sc(v);
@@ -4550,7 +4565,7 @@ V3.kitHTML=function(entry){const K=V3.KS,P=PLANS.find(p=>p.n===K.plan),raise=['d
   '<div class="cmp-t"><table><thead><tr><th></th><th>Team</th><th>Full team</th><th>Organisation</th></tr></thead><tbody>'+[['Who works','Base team + each recommended senior','All nine','As each venture\u2019s plan'],['Working models','Standard','Stronger','As each venture\u2019s plan'],['Compute','Standard','Priority','As each venture\u2019s plan'],['The judge behind the score','Strongest model','Strongest model','Strongest model'],['Privacy, compliance, residency','Same','Same','Same'],['Adding people','Free','Free','Free']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</tbody></table></div></section>'+
  '<section class="kit-sec"><div class="ks-h"><h3>Your team</h3><span class="lbl">Aether, Identity, Assessment and Staffing always included</span></div><div class="roster">'+
   ['aether'].concat(ORDER).map(k=>{const a=AG[k],fixed=k==='aether'||base.includes(k),on=fixed||sel(k),isRaise=raise.includes(k);
-   return '<div class="rs'+(on?' on':'')+'"><span class="rs-av"><img src="'+img(k)+'" alt=""></span><div style="min-width:0;flex:1"><b>'+a.n+'</b><span>'+a.role+(fixed?' · always on':isRaise&&entry?' · waits for confidence 0.40, a signed agreement and a formed company':'')+'</span></div>'+(fixed?'<span class="pill lime">Included</span>':S.plan==='Team'&&entry?'<button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="Add '+a.n+'" data-k="'+k+'"></button>':'<span class="pill up"><span class="d"></span>On the team</span>')+'</div>';}).join('')+
+   return '<div class="rs'+(on?' on':'')+'"><span class="rs-av"><img src="'+img(k)+'" alt=""></span><div style="min-width:0;flex:1"><b>'+a.n+'</b><span>'+a.role+(fixed?' · always included':isRaise&&entry?' · waits for confidence 0.40, a signed agreement and a formed company':'')+'</span></div>'+(fixed?'<span class="pill lime">Included</span>':S.plan==='Team'&&entry?'<button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="Add '+a.n+'" data-k="'+k+'"></button>':'<span class="pill up"><span class="d"></span>On the team</span>')+'</div>';}).join('')+
  '</div><p class="kit-note">Adding people is always free: co-founders, advisers and a finance lead join through Identity. Each senior Staffing recommends is added or released at the next billing cycle.</p></section>'+
  '<section class="kit-sec"><div class="ks-h"><h3>Kits</h3><span class="lbl">$29 a month each · a kit equips a senior for a job</span></div><div class="kitlist">'+KITS.map(x=>'<div class="kc"><span class="kc-av"><img src="'+img(x.to)+'" alt=""><i>'+x.i+'</i></span><div style="min-width:0;flex:1"><div class="kc-t"><b>'+x.n+'</b><span class="pill" style="font-size:10px;padding:1px 7px">Type '+x.ty+'</span></div><div class="kc-k">'+x.k+'</div><div class="kc-w">'+x.why+'</div></div><div class="kc-r"><div class="mono">'+x.p+'<small>/mo</small></div><button class="mini ghost" onclick="toast(\'Kits are added after the team forms. Staffing recommends none on day 1.\')">Add</button></div></div>').join('')+'</div><p class="kit-note">Kits sell specialisation, never power or visibility, and never a better place in matching.</p></section>'+
  '<section class="kit-sec"><div class="ks-h"><h3>Capacity</h3><span class="lbl">An estimate, never a surprise</span></div><div class="cap">'+
@@ -4562,7 +4577,7 @@ kitMount=function(el,opt){opt=opt||{};const entry=!!opt.entry;
  el.innerHTML='<div class="kit-grid'+(opt.compact?' compact':'')+'"><div class="kit-main" id="kitMain"></div><aside class="kit-sum" id="kitSum"></aside></div>';
  const draw=()=>{$('#kitMain',el).innerHTML=V3.kitHTML(entry);const K=V3.KS,isRec=K.plan==='Team'&&['build','market','presence'].every(k=>K.add[k])&&!['dealflow','dealterms','investorrel'].some(k=>K.add[k]);
   const price=!entry?'$499':K.plan==='Full team'?'$499':K.plan==='Organisation'?'Per venture':isRec?'$199':'Set by the founding team';
-  $('#kitSum',el).innerHTML='<div class="ksum"><div class="lbl">'+(entry?'Your choice':'Your plan')+'</div><div class="ksum-row"><span>'+(entry?K.plan:'Full team')+'</span><span class="mono">'+price+'</span></div>'+(entry?'<div class="ksum-row"><span>Founding member · closed beta</span><span class="mono">$0</span></div>':'')+
+  $('#kitSum',el).innerHTML='<div class="ksum"><div class="lbl">'+(entry?'Your choice':'Your plan')+'</div><div class="ksum-row"><span>'+(entry?K.plan:'Full team')+'</span><span class="mono">'+price+'</span></div>'+(entry&&isRec?'<div class="ksum-row"><span>Founding-member credit · closed beta</span><span class="mono">−$199</span></div>':entry?'<div class="ksum-row"><span>Founding-member credit · closed beta</span><span class="mono">to $0</span></div>':'')+
    '<div class="ksum-tot"><span>Charged today</span><b class="mono">$0</b></div>'+
    (entry?(isRec?'<div class="ksum-div ok"><b>Matches the recommendation</b><p>Team with Build, Market and Presence, from the scan\u2019s capability need.</p></div>':'<div class="ksum-div"><b>Different from the recommendation</b><p>'+(K.plan==='Full team'||['dealflow','dealterms','investorrel'].some(k=>K.add[k])?'The raise seniors cannot work below confidence 0.40. ':'')+(K.plan==='Team'&&!K.add.build?'Without Build the case does not move. ':'')+'Staffing says this once, then leaves it visible here.</p></div>'):'<div class="ksum-div ok"><b>Matches the recommendation</b><p>Staffing re-runs on every new assessment and would tell you if the team should change.</p></div>')+
    '<button class="btn pri" style="width:100%;justify-content:center;margin-top:14px" id="kitGo">'+(entry?'Confirm my team':'Change my plan')+'</button>'+
@@ -4570,7 +4585,7 @@ kitMount=function(el,opt){opt=opt||{};const entry=!!opt.entry;
   $$('.tier',el).forEach(b=>b.onclick=()=>{if(!entry){toast('A plan change is a confirmation. Ask Staffing to propose one.');return;}K.plan=b.dataset.t;draw();});
   $$('.sw[data-k]',el).forEach(b=>b.onclick=()=>{K.add[b.dataset.k]=!K.add[b.dataset.k];draw();});
   $('#kitGo',el).onclick=()=>{if(!entry){openChat('staffing',null,'plan');return;}
-   V3.confirmCard('Confirm your team for Sanad?',K.plan+(isRec?' with Build, Market and Presence':'')+'. $199 a month working price; $0 today as a founding member in the closed beta. Cancel any time: your team stands down and the record stays yours.','Confirm my team',()=>{V3.hmiEv('confirmed');KITST.done=1;V3.teamForms();});};};
+   V3.confirmCard('Confirm your team for Sanad?',K.plan+(isRec?' with Build, Market and Presence':'')+'. Checkout: $199 a month, with a founding-member credit of $199 while the closed beta runs, so $0 today. Cancel any time: your team stands down and the record stays yours.','Confirm my team',()=>{V3.hmiEv('confirmed');KITST.done=1;V3.teamForms();});};};
  draw();
 };
 
@@ -4856,7 +4871,7 @@ DIAG.gauge=()=>'<div class="rows">'+[['Founder-market fit','Met: a founder from 
 DIAG.product=()=>{const st=[['UI/UX foundation','Screens, components, stack decided','#C6FF34',1,'Complete'],['Prototype','5 users · median 74 s against < 90 s','#C6FF34',1,'Passed'],['Build Kit','Mode A · handed out for an external build','#C6FF34',1,'Handed out']];let g='';st.forEach((s,i)=>{const y=34+i*62;g+='<rect class="grow" x="20" y="'+y+'" width="380" height="48" rx="12" fill="#101310" stroke="'+s[2]+'" stroke-opacity=".5"/><text x="36" y="'+(y+21)+'" font-size="13" fill="#F4F6EE" font-family="Sora">'+s[0]+'</text><text x="36" y="'+(y+37)+'" font-size="10.5" fill="#8A8A85">'+s[1]+'</text><text x="388" y="'+(y+29)+'" text-anchor="end" font-size="10.5" fill="'+s[2]+'" font-family="JetBrains Mono">'+s[4].toUpperCase()+'</text>';});return svgW(420,230,g);};
 DIAG.holders=()=>'<div class="rows">'+['Terms agreed','Documents signed','Funds received','Receipt confirmed by the founders'].map((m,i)=>'<div class="row"><span class="ic" style="background:rgba(138,138,133,.12);color:var(--graph)">'+(i+1)+'</span><div><div class="t">'+m+'</div><div class="d">Not yet</div></div><span class="r pill">Open</span></div>').join('')+'</div><p class="kit-note">No holders yet. Investor Relations takes over at the close; holders outside QuidQuo get Sealed updates by link.</p>';
 DIAG.watch=()=>'<div class="rows">'+[['Two Saudi distributors now ask for temperature records at handover','Gulf Pharma Logistics Review (fictional) · day 6'],['A regional cold-chain operator announced a seed round','Regional Venture Wire (fictional) · day 145 · sent to Deal Flow'],['Hospital tenders now ask for handover records','Interview notes · day 70']].map(r=>'<div class="row"><span class="ic">'+I.doc+'</span><div><div class="t">'+r[0]+'</div><div class="d">'+r[1]+'</div></div></div>').join('')+'</div>';
-DIAG.drafts=()=>'<div class="rows">'+[['Public venture page','Live · investors see more only by verified link','up'],['A post on handover times','Published day 9 · now names Egypt only','up'],['Founders\u2019 public profiles','Draft · waits for you','hold']].map(r=>'<div class="row"><span class="ic">'+I.doc+'</span><div><div class="t">'+r[0]+'</div><div class="d">'+r[1]+'</div></div><span class="r pill '+r[2]+'">'+(r[2]==='up'?'Live':'Draft')+'</span></div>').join('')+'</div>';
+DIAG.drafts=()=>'<div class="rows">'+[['Public venture page','Live · investors see more only by an email-verified link','up'],['A post on handover times','Published day 9 · now names Egypt only','up'],['Founders\u2019 public profiles','Draft · waits for you','hold']].map(r=>'<div class="row"><span class="ic">'+I.doc+'</span><div><div class="t">'+r[0]+'</div><div class="d">'+r[1]+'</div></div><span class="r pill '+r[2]+'">'+(r[2]==='up'?'Live':'Draft')+'</span></div>').join('')+'</div>';
 
 /* ---------- the pivot path ---------- */
 V3open.pivot=function(){
@@ -4868,7 +4883,7 @@ V3open.pivot=function(){
 /* ---------- the Seal, and its public check page ---------- */
 V3open.seal=function(code){code=code||'QQ-SND-0002';const S={'QQ-SND-0001':['The Finding','Day 1','Nobody has yet paid for the subscription the model sells'],'QQ-SND-0002':['Data room · Summary','Day 148','Two pilots and eleven interviews on record'],'QQ-SND-0003':['Financial plan, version 1','Day 148','Built from the tactical plan; accounting not yet connected']}[code]||['Unknown','—','—'];
  const body='<div class="seal-pg"><div class="seal-top">'+I.seal+'<div><div class="lbl">QuidQuo · Seal check</div><h1>'+code+'</h1></div></div>'+
-  '<div class="seal-res"><span class="d"></span><div><b>Verified: authentic and unchanged</b><p>This document is exactly as it was when the QuidQuo platform sealed it. No agent can issue a Seal.</p></div></div>'+
+  '<div class="seal-res"><span class="d"></span><div><b>Verified on QuidQuo: authentic and unchanged</b><p>This document is exactly as it was when the QuidQuo platform sealed it. No agent can issue a Seal.</p></div></div>'+
   '<div class="dkv"><div><span>Document</span><b>'+S[0]+'</b></div><div><span>Issued</span><b>'+S[1]+' · by the QuidQuo platform</b></div><div><span>Origin</span><b>Sanad</b></div><div><span>Rests on</span><b>'+S[2]+'</b></div></div>'+
   '<div class="lbl" style="margin:18px 0 8px">What a check can say</div><div class="seal-k">'+[['Authentic and unchanged','up'],['Altered since sealing','down'],['Superseded by a newer version','hold'],['Withdrawn by the venture','hold'],['Unknown to QuidQuo','']].map(r=>'<span class="pill '+r[1]+'"><span class="d"></span>'+r[0]+'</span>').join('')+'</div>'+
   '<p class="kit-note">A public page: anyone holding a Sealed document can check it here, with or without a QuidQuo account. '+V3.label+'</p></div>';
@@ -4880,7 +4895,7 @@ V3open.investorView=function(id){const i=INVESTORS.find(x=>x.id===id)||INVESTORS
  const body='<div class="iv-bar"><span>'+I.seal+'</span><div><b>Shared by Sanad with '+esc(i.n)+'</b><small>Verified link · '+(basalt?'30 days from day 150 · opened the Summary on day 151':'not shared yet')+' · every open is metered and logged</small></div><span class="pill">You see what they see</span></div>'+
   '<div class="iv-grid">'+secs.map(s=>'<div class="iv-s'+(s[2]?'':' off')+'"><div class="lbl">'+(s[2]?'Shared':'Not shared')+'</div><h3>'+s[0]+'</h3>'+(s[2]?'<p>'+(s[0]==='Summary'?'A cold-chain record for pharmaceutical distributors. Counted market USD 2.2M a year across 9,000 vehicles in three countries. Two paid pilots, the second renewed for six months. Raising USD 400K pre-seed.':'Year-3 revenue USD 0.9M, corrected at source. Burn USD 28K a month in the plan; actuals once accounting is connected.')+'</p><button class="seal-chip" onclick="V3open.seal(\''+s[1]+'\')">'+I.seal+' Sealed · '+s[1]+' · check it</button>':'<p>Sanad has not shared this section. Only the founders can grant it, section by section.</p>')+'</div>').join('')+'</div>'+
   '<div class="iv-opt"><div class="lbl">Asked once, off by default</div>'+[['News from QuidQuo'],['Tell me when investors can join']].map(o=>'<div class="tog"><div><div class="t">'+o[0]+'</div></div><span class="sw"></span></div>').join('')+'</div>'+
-  '<p class="kit-note">Investors are not on QuidQuo yet. They read by verified link, and no agent answers them for you. <button class="lnk" onclick="V3open.next()">What comes next</button></p>';
+  '<p class="kit-note">Investors are not on QuidQuo yet. They read by an email-verified link, and no agent answers them for you. <button class="lnk" onclick="V3open.next()">What comes next</button></p>';
  ovShell({title:'What '+i.n+' sees',sub:'The investor\u2019s view of the data room · read only',body});};
 
 /* ---------- the monthly recap ---------- */
@@ -4894,7 +4909,7 @@ V3open.recap=function(){
 /* ---------- the edge of Release 2 ---------- */
 V3open.next=function(){
  const body='<div class="edge"><div class="lbl" style="color:var(--acid)">What comes next</div><h1>The edge of Release 2</h1><p class="edge-l">Basalt Seed Fund opened Sanad\u2019s Sealed Summary on day 151 as an outsider.</p><p>When investors join in the next release, Basalt joins on its own side, with its own team, and the same record is there: the Seal it checked, the sections it was granted, the terms it sent. Both Positions on a deal start to move, forward only with both sides, back with either.</p>'+
-  '<div class="edge-g"><div><b>Today · Release 1</b><span>Founders and their teams. Investors read by verified link.</span></div><div><b>Next · Release 2</b><span>Investors on their own side, with their own team. Nothing about Sanad changes without Sanad.</span></div></div><p class="kit-note">No date is given for a release. '+V3.label+'</p></div>';
+  '<div class="edge-g"><div><b>Today · Release 1</b><span>Founders and their teams. Investors read by an email-verified link.</span></div><div><b>Next · Release 2</b><span>Investors on their own side, with their own team. Nothing about Sanad changes without Sanad.</span></div></div><p class="kit-note">No date is given for a release. '+V3.label+'</p></div>';
  ovShell({title:'What comes next',sub:'QuidQuo · the edge of Release 2',body});};
 
 /* the switcher menu gains the recap and what comes next */
@@ -5168,7 +5183,7 @@ V3.SAT=[
  {n:'Connectors',sn:'Connectors',ic:'conn',go:"openConnectors()",p:()=>{const a=CONN.flatMap(c=>c.items);return Math.round(a.filter(x=>x.on).length/a.length*100);},s:()=>'Accounting not connected',b:()=>'',bk:''},
  {n:'Command Centre',sn:'Command',ic:'act',go:"openActivity()",p:()=>100,s:()=>FEED.filter(f=>f.k==='action').length+' decisions waiting',b:()=>String(FEED.filter(f=>f.k==='action').length),bk:'hold'}];
 V3.drawHome=function(soft){const h=$('#home');if(!h)return;
- if(V3.briefCol==null)V3.briefCol=V3.mob();
+ if(V3.briefCol==null)V3.briefCol=true;
  if(!soft){
   h.innerHTML='<aside id="hbrief" class="actp hbrief" aria-label="Morning briefing"></aside>'+
    '<div class="h-mid"><div class="h-head"><div class="lbl" style="color:var(--acid)">Your venture · Day '+V3.day+'</div><h1>Sanad</h1><p>A cold-chain record for pharmaceutical distributors</p>'+
@@ -5203,7 +5218,7 @@ addEventListener('resize',()=>{if(V3.homeOn)V3.lines();});
 
 /* ---------- Agents: the activity feed is back; handoffs are calm and clear ---------- */
 apInsets=function(snap){if(!window.C3||!C3.setInsets)return;const p=$('#actp'),mob=V3.mob();const l=(!mob&&!p.classList.contains('col'))?p.offsetWidth+28:0;C3.setInsets(l,mob?52:0,snap);$('#navhint').style.setProperty('--nh-off',(l/2)+'px');};
-(function(){const pg=V3.page;V3.page=function(p,keep){pg(p,keep);if(p==='agents'){const a=$('#actp');a.classList.toggle('col',V3.mob());apRender();setTimeout(()=>apInsets(true),60);}};})();
+(function(){const pg=V3.page;V3.page=function(p,keep){pg(p,keep);if(p==='agents'){const a=$('#actp');if(!V3._apSeen){V3._apSeen=1;a.classList.add('col');$('#actpTg').setAttribute('aria-expanded','false');}apRender();setTimeout(()=>apInsets(true),60);}};})();
 V3.handoffsStart=function(){if(V3._hoOn2||!window.C3||!C3.root||!C3.agents)return;V3._hoOn2=1;
  if(C3.ticks)C3.ticks.length=0;$$('.ho-card').forEach(e=>e.remove());$$('#labels .tag.ho').forEach(e=>e.remove());
  const T=THREE,LIME=new T.Color('#C6FF34'),PALE=new T.Color('#E4FFA6');const ringGeo=new T.RingGeometry(.34,.4,64);
@@ -5211,17 +5226,17 @@ V3.handoffsStart=function(){if(V3._hoOn2||!window.C3||!C3.root||!C3.agents)retur
  let cur=null,idx=0,wait=1.2;const v=new T.Vector3(),fl=[];
  const flash=(a)=>{const m=new T.Mesh(ringGeo,new T.MeshBasicMaterial({color:LIME,transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(a.g.position);m.position.y+=.03;C3.root.add(m);fl.push({m,t:0});};
  function start(){const h=V3.HANDOFFS[idx++%V3.HANDOFFS.length],A=C3.agents[h[0]],B=C3.agents[h[1]];if(!A||!B)return;
-  const p0=A.g.position.clone(),p1=B.g.position.clone();p0.y+=.35;p1.y+=.35;const mid=p0.clone().lerp(p1,.5);mid.y+=.9+p0.distanceTo(p1)*.1;
-  const cu=new T.QuadraticBezierCurve3(p0,mid,p1),N=120,pts=cu.getPoints(N);const geo=new T.BufferGeometry().setFromPoints(pts);geo.setDrawRange(0,0);
+  const p0=A.g.position.clone(),p1=B.g.position.clone(),pa=C3.agents.aether.g.position.clone();p0.y+=.35;p1.y+=.35;pa.y+=.9;const via=h[1]!=='aether'&&h[0]!=='aether';
+  const cu=via?new T.CatmullRomCurve3([p0,p0.clone().lerp(pa,.5).add(new T.Vector3(0,.5,0)),pa,pa.clone().lerp(p1,.5).add(new T.Vector3(0,.5,0)),p1]):new T.QuadraticBezierCurve3(p0,p0.clone().lerp(p1,.5).add(new T.Vector3(0,1,0)),p1),N=160,pts=cu.getPoints(N);const geo=new T.BufferGeometry().setFromPoints(pts);geo.setDrawRange(0,0);
   const ln=new T.Line(geo,new T.LineBasicMaterial({color:LIME,transparent:true,opacity:.55,depthWrite:false}));C3.root.add(ln);
   const o=C3.glowSprite(.7,PALE,.0);C3.root.add(o);flash(A);
-  tag.innerHTML='<i class="active"></i>'+AG[h[0]].n+' → '+AG[h[1]].n+' · <span>'+h[2]+'</span>';
+  tag.innerHTML='<i class="active"></i>'+AG[h[0]].n+' → '+(via?'Aether → ':'')+AG[h[1]].n+' · <span>'+h[2]+'</span>';
   cur={B,cu,ln,geo,o,t:0,hold:0,N};}
  C3.ticks=C3.ticks||[];C3.ticks.push(dt=>{
   for(let i=fl.length-1;i>=0;i--){const f=fl[i];f.t+=dt;const s=1+f.t*1.8;f.m.scale.set(s,s,s);f.m.material.opacity=Math.max(0,.7-f.t*.6);if(f.t>1.2){C3.root.remove(f.m);fl.splice(i,1);}}
   const w=C3.stageEl.clientWidth,h=C3.stageEl.clientHeight;
   if(!cur){tag.style.opacity=0;wait-=dt;if(wait<=0)start();return;}
-  if(cur.t<1){cur.t=Math.min(1,cur.t+dt/4);const e=.5-Math.cos(cur.t*Math.PI)/2;cur.geo.setDrawRange(0,Math.round(e*cur.N)+1);cur.cu.getPoint(e,v);cur.o.position.copy(v);cur.o.material.opacity=.95;if(cur.t>=1)flash(cur.B);}
+  if(cur.t<1){cur.t=Math.min(1,cur.t+dt/5);const e=.5-Math.cos(cur.t*Math.PI)/2;cur.geo.setDrawRange(0,Math.round(e*cur.N)+1);cur.cu.getPoint(e,v);cur.o.position.copy(v);cur.o.material.opacity=.95;if(cur.t>=1)flash(cur.B);}
   else{cur.hold+=dt;const f=Math.max(0,1-cur.hold/1.4);cur.ln.material.opacity=.55*f;cur.o.material.opacity=.95*f;if(cur.hold>1.6){C3.root.remove(cur.ln);C3.root.remove(cur.o);cur.geo.dispose();cur=null;wait=3.2;return;}}
   const wp=cur.o.position.clone();wp.y+=.3;C3.root.localToWorld(wp);wp.project(C3.cam);tag.style.left=((wp.x+1)/2*w)+'px';tag.style.top=((1-wp.y)/2*h)+'px';tag.style.opacity=cur.t<1?Math.min(1,cur.t*4):Math.max(0,1-cur.hold/1.2);});
 };
@@ -5232,26 +5247,29 @@ V3.FORM={f:0,s:0,t:0,n:0};
 V3.formPct=()=>{const F=V3.FORM;return Math.round((F.n?6:0)+F.f/9*36+F.s/6*34+F.t/7*24);};
 V3.formSVG=()=>'<canvas class="vf-svg vf-cv2" aria-hidden="true"></canvas>';
 V3.formBorn={};
-V3.formDraw2=function(cv){if(cv._on)return;cv._on=1;const g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t0=performance.now();
- const TI=[{k:'f',n:9,y:.8,rx:.44,ry:.12},{k:'s',n:6,y:.56,rx:.31,ry:.085},{k:'t',n:7,y:.33,rx:.19,ry:.055}];
- (function draw(now){if(!cv.isConnected)return;const W=cv.clientWidth||120,H=cv.clientHeight||76;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const F=V3.FORM,t=(now-t0)/1000,rot=reduce?0:t*.35,cx=W/2,P=V3.formPct()/100;
-  const reached=[F.n>0,F.f>=9||F.s>0,F.s>=6||F.t>0];
-  /* the beam grows with progress */
-  const bTop=H*(.8-.62*P),gr=g.createLinearGradient(0,H*.8,0,bTop);gr.addColorStop(0,'rgba(198,255,52,.35)');gr.addColorStop(1,'rgba(198,255,52,0)');g.fillStyle=gr;g.fillRect(cx-3,bTop,6,H*.8-bTop);
-  TI.forEach((L,li)=>{const ty=H*L.y,rx=W*L.rx,ry=H*L.ry*1.6;
-   g.lineWidth=1;g.setLineDash(reached[li]?[]:[2,3]);g.strokeStyle=reached[li]?'rgba(198,255,52,.75)':'rgba(138,138,133,.45)';g.beginPath();g.ellipse(cx,ty,rx,ry,0,0,7);g.stroke();g.setLineDash([]);
-   if(reached[li]){g.fillStyle='rgba(13,16,12,.85)';g.beginPath();g.ellipse(cx,ty,rx-1,ry-1,0,0,7);g.fill();g.strokeStyle='rgba(198,255,52,.18)';g.beginPath();g.ellipse(cx,ty,rx*.7,ry*.7,0,0,7);g.stroke();}
-   const items=[];for(let i=0;i<L.n;i++){const a=i/L.n*Math.PI*2+rot+li*.6;items.push({i,a,s:Math.sin(a)});}
-   items.sort((p,q)=>p.s-q.s).forEach(o=>{const x=cx+Math.cos(o.a)*rx*.78,y=ty+Math.sin(o.a)*ry*.78,on=o.i<F[L.k];
-    if(!on){if(!reached[li])return;g.strokeStyle='rgba(138,138,133,.6)';g.setLineDash([1.5,1.5]);g.strokeRect(x-2.5,y-5,5,5);g.setLineDash([]);return;}
-    const key=L.k+o.i,born=V3.formBorn[key]||0,age=(now-born)/1000,drop=born&&age<.6?(1-age/.6):0,yy=y-drop*14,s=3.2,h=5.5;
-    g.fillStyle='#A8E01F';g.beginPath();g.moveTo(x,yy);g.lineTo(x+s,yy-s/2);g.lineTo(x+s,yy-s/2-h);g.lineTo(x,yy-h);g.fill();
-    g.fillStyle='#C6FF34';g.beginPath();g.moveTo(x,yy);g.lineTo(x-s,yy-s/2);g.lineTo(x-s,yy-s/2-h);g.lineTo(x,yy-h);g.fill();
-    g.fillStyle='#E4FFA6';g.beginPath();g.moveTo(x,yy-h);g.lineTo(x+s,yy-h-s/2);g.lineTo(x,yy-h-s);g.lineTo(x-s,yy-h-s/2);g.fill();
-    if(born&&age<1.2){const k2=age/1.2;g.strokeStyle='rgba(228,255,166,'+(1-k2)+')';g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,3+k2*10,(3+k2*10)*.45,0,0,7);g.stroke();}});});
-  /* when the team is complete, the diamond appears on top */
-  if(F.t>=7){const y=H*.12,s=4+Math.sin(t*2)*.4;g.strokeStyle='#C6FF34';g.lineWidth=1.2;g.beginPath();g.moveTo(cx,y-s);g.lineTo(cx+s,y);g.lineTo(cx,y+s);g.lineTo(cx-s,y);g.closePath();g.stroke();}
+V3.formDraw2=function(cv){if(cv._on)return;cv._on=1;const g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
+ /* 22 marks round a dial: 9 founder sections, 6 scan steps, 7 team members; the centre builds the venture tier by tier */
+ const G=[{k:'f',n:9,a0:-Math.PI/2+.12},{k:'s',n:6},{k:'t',n:7}],gap=.22,span=(Math.PI*2-gap*3)/22;let a=-Math.PI/2+gap/2;
+ G.forEach(o=>{o.a0=a;a+=o.n*span+gap;});
+ (function draw(now){if(!cv.isConnected)return;const W=cv.clientWidth||54,H=cv.clientHeight||54;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const F=V3.FORM,t=(now-t0)/1000,cx=W/2,cy=H/2,R=W/2-5,P=V3.formPct()/100;
+  /* turning outer ring */
+  g.save();g.translate(cx,cy);g.rotate(reduce?0:t*.4);g.strokeStyle='rgba(198,255,52,.28)';g.setLineDash([2,4]);g.lineWidth=1;g.beginPath();g.arc(0,0,R+3.5,0,7);g.stroke();g.restore();g.setLineDash([]);
+  /* progress arc */
+  g.strokeStyle='rgba(138,138,133,.25)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,R-4,0,7);g.stroke();
+  g.strokeStyle='#C6FF34';g.lineCap='round';g.beginPath();g.arc(cx,cy,R-4,-Math.PI/2,-Math.PI/2+Math.PI*2*P);g.stroke();g.lineCap='butt';
+  if(P>0&&P<1&&!reduce){const ha=-Math.PI/2+Math.PI*2*P,hx=cx+Math.cos(ha)*(R-4),hy=cy+Math.sin(ha)*(R-4),gr=g.createRadialGradient(hx,hy,0,hx,hy,5);gr.addColorStop(0,'rgba(228,255,166,'+(.7+Math.sin(t*4)*.3)+')');gr.addColorStop(1,'rgba(198,255,52,0)');g.fillStyle=gr;g.beginPath();g.arc(hx,hy,5,0,7);g.fill();}
+  /* the marks */
+  G.forEach(o=>{for(let i=0;i<o.n;i++){const an=o.a0+(i+.5)*span,x=cx+Math.cos(an)*R,y=cy+Math.sin(an)*R,on=i<F[o.k],born=V3.formBorn[o.k+i]||0,age=(now-born)/1000;
+   if(on){const pop=born&&age<.5?1+(1-age/.5)*1.2:1;g.fillStyle='#C6FF34';g.beginPath();g.arc(x,y,1.9*pop,0,7);g.fill();
+    if(born&&age<1.1){const k2=age/1.1;g.strokeStyle='rgba(228,255,166,'+(1-k2)+')';g.lineWidth=1;g.beginPath();g.arc(x,y,2+k2*7,0,7);g.stroke();
+     const px=x+(cx-x)*k2,py=y+(cy-y)*k2;g.fillStyle='rgba(228,255,166,'+(1-k2)+')';g.beginPath();g.arc(px,py,1.4,0,7);g.fill();}}
+   else{g.fillStyle='rgba(138,138,133,.45)';g.beginPath();g.arc(x,y,1.1,0,7);g.fill();}}});
+  /* the centre: the venture, built tier by tier */
+  const tiers=[[F.f/9,11,cy+6],[F.s/6,8,cy+1],[F.t/7,5,cy-4]],bob=reduce?0:Math.sin(t*1.5)*.6;
+  tiers.forEach(([f,w,y],i)=>{const yy=y+bob*(i/2);g.strokeStyle=f>0?'rgba(198,255,52,.85)':'rgba(138,138,133,.45)';g.lineWidth=1;g.beginPath();g.ellipse(cx,yy,w,w*.38,0,0,7);g.stroke();
+   if(f>0){g.fillStyle='rgba(198,255,52,'+(.18+f*.55)+')';g.beginPath();g.ellipse(cx,yy,w*f,w*.38*f,0,0,7);g.fill();}});
+  if(F.t>=7){const s=2.6+Math.sin(t*2.4)*.4,y=cy-10+bob;g.strokeStyle='#E4FFA6';g.lineWidth=1;g.beginPath();g.moveTo(cx,y-s);g.lineTo(cx+s,y);g.lineTo(cx,y+s);g.lineTo(cx-s,y);g.closePath();g.stroke();}
   requestAnimationFrame(draw);})(performance.now());};
 V3.formHTML=()=>{const F=V3.FORM;return '<div class="vform2">'+V3.formSVG()+'<div class="vf2-t"><b><span class="vf2-k">Sanad</span> <span class="mono"><span class="vf2-p">'+V3.formPct()+'</span>%</span></b><span class="vf2-l">Founders <i class="mono">'+F.f+'/9</i> · Scan <i class="mono">'+F.s+'/6</i> · Team <i class="mono">'+F.t+'/7</i></span></div><span class="vf2-n" aria-live="polite"></span></div>';};
 V3.formSet=function(patch,note){const prev=Object.assign({},V3.FORM);Object.assign(V3.FORM,patch);
@@ -5274,6 +5292,28 @@ V3.formSet=function(patch,note){const prev=Object.assign({},V3.FORM);Object.assi
 document.documentElement.style.overflowX='hidden';document.body.style.overflowX='hidden';
 
 (function(){const os=ovShell;ovShell=function(o){const el=os(o);if(o.entry!=null)$$('.vf-cv2',el).forEach(V3.formDraw2);return el;};})();
+
+/* ---------- usage in the settings dropdown ---------- */
+/* Estimated from Karim's sample: Staffing's estimate uses 74% of the pool a month (1,180 of 1,592 on Team), with the same mix of runs, searches and documents read.
+   Full team's pool is 3,992 credits; day 200 is 20 days into the cycle that renews on day 210. */
+V3.USE={pool:3992,used:1970,est:2954,renews:210,units:[['Runs',160],['Searches',400],['Documents read',100]],by:[['build',34],['dealterms',16],['dealflow',14],['market',12],['aether',8],['presence',7],['assessment',5],['identity',2],['staffing',1],['investorrel',1]]};
+V3.usageHTML=function(full){const U=V3.USE,p=Math.round(U.used/U.pool*100),ep=Math.round(U.est/U.pool*100);
+ return '<div class="use"><div class="use-h"><span class="lbl">Usage this cycle · credits</span><span class="use-r">renews day '+U.renews+'</span></div>'+
+  '<div class="use-v"><b class="mono">'+U.used.toLocaleString('en-US')+'</b><span>of '+U.pool.toLocaleString('en-US')+' · '+p+'%</span></div>'+
+  '<div class="use-bar"><i style="width:'+p+'%"></i><em style="left:'+ep+'%" title="Month-end estimate"></em></div>'+
+  '<div class="use-s">Estimate by day '+U.renews+': <b>'+U.est.toLocaleString('en-US')+'</b> · inside the pool</div>'+
+  '<div class="use-u">'+U.units.map(u=>'<span><b class="mono">'+u[1]+'</b>'+u[0]+'</span>').join('')+'</div>'+
+  (full?'<div class="use-by">'+U.by.map(b=>'<div><span class="ap-av"><img src="'+img(b[0])+'" alt=""></span><span>'+AG[b[0]].n+'</span><span class="cu-b"><i style="width:'+b[1]*2.6+'%"></i></span><b class="mono">'+b[1]+'%</b></div>').join('')+'</div>':'')+
+  '<div class="use-n">Scheduled work costs half the credits of immediate work. At the limit your team finishes the task in hand, then you choose. Illustrative example.</div></div>';};
+(function(){const tv=toggleVMenu;toggleVMenu=function(e){tv(e);const m=$('#vmenu');if(!m)return;const pr=m.querySelector('[data-a="profile"]');if(!pr)return;
+  const d=document.createElement('div');d.innerHTML=V3.usageHTML(false)+'<button class="vopt" data-u="1">See usage by agent</button>';pr.parentNode.insertBefore(d,pr.previousElementSibling||pr);
+  d.querySelector('[data-u]').onclick=ev=>{ev.stopPropagation();m.remove();openKit();};
+  m.style.width=Math.min(320,innerWidth-24)+'px';m.style.maxHeight=(innerHeight-90)+'px';m.style.overflowY='auto';};})();
+/* the avatar opens the same settings menu */
+(function(){const av=$('.avatar');if(av){av.onclick=e=>{e.stopPropagation();toggleVMenu(e);};}})();
+/* usage by agent in Your team and in Profile */
+(function(){const ok=openKit;openKit=function(){ok.apply(this,arguments);const el=STACK[STACK.length-1];const cap=el&&$$('.kit-sec',el).find(s=>/Capacity/.test(s.textContent));if(cap)cap.insertAdjacentHTML('afterbegin','<div style="margin-bottom:14px">'+V3.usageHTML(true)+'</div>');};
+ const op=openProfile;openProfile=function(){op();const el=STACK[STACK.length-1];const box=el&&$$('.box',el).find(b=>/Usage this cycle/.test(b.textContent));if(box)box.insertAdjacentHTML('afterbegin',V3.usageHTML(true));};})();
 
 /* ---------- start on Home ---------- */
 if(STACK.length&&STACK[STACK.length-1].classList.contains('entry'))openEntry('auth');
