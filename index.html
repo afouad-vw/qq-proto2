@@ -5386,6 +5386,7 @@ V3.noPattern=function(root){const els=root?[root,...root.querySelectorAll('*')]:
 (function(){const os=ovShell;ovShell=function(o){const el=os(o);if(o&&o.entry!=null)V3.noPattern(el);return el;};})();
 V3.noPattern();
 
+V3._oldTwin=V3.Twin;
 /* ---------- the rocket ---------- */
 V3.rocketP=()=>Math.min(1,V3.MODS.reduce((a,m)=>a+V3.fillOf(m),0)/V3.MODS.length);
 V3.Twin=function(host){
@@ -5534,12 +5535,14 @@ addEventListener('pointerup',e=>{if(!live)return;if(drag&&Math.abs(e.clientX-dra
  frame();return {stop(){live=false;}};
 };
 V3.rocketView=()=>V3._rkPrev?1:V3.rocketP();
+/* the rocket is parked: Home uses the previous construct again */
+V3._rkTwin=V3.Twin;V3.Twin=V3._oldTwin;
 
 /* ---------- Home: 3D buttons and the rocket's legend ---------- */
 (function(){const dh=V3.drawHome;V3.drawHome=function(soft){dh(soft);const h=$('#home');if(!h)return;
  $$('.sat2',h).forEach(b=>{if(b.querySelector('.p3'))return;const o=b.querySelector('.s2-o'),badge=o&&o.querySelector('.s2-b'),ic=o&&o.querySelector('.s2-ic');
   const p=document.createElement('span');p.className='s2-o p3';p.innerHTML='<span class="p3-g"></span><span class="p3-t"></span><span class="p3-r"></span><span class="p3-i">'+(ic?ic.innerHTML:'')+'</span>';if(badge)p.appendChild(badge);if(o)o.replaceWith(p);});
- const lg=$('.h-legend',h);if(lg&&!soft){const n=V3.MODS.filter(m=>m.st==='done'||m.st==='live').length;
+ const lg=V3.Twin===V3._rkTwin&&$('.h-legend',h);if(lg&&!soft){const n=V3.MODS.filter(m=>m.st==='done'||m.st==='live').length;
   lg.innerHTML='<span><i class="lg3 built"></i>Built · '+n+' of '+V3.MODS.length+' sections</span><span><i class="lg3 out"></i>Outline · still to build</span><button class="rk-prev" id="rkPrev" aria-pressed="'+(!!V3._rkPrev)+'">'+(V3._rkPrev?'Back to today':'Preview the finished rocket')+'</button><span class="h-ill">'+V3.label+'</span>';
   $('#rkPrev',lg).onclick=()=>{V3._rkPrev=!V3._rkPrev;const b=$('#rkPrev',lg);b.textContent=V3._rkPrev?'Back to today':'Preview the finished rocket';b.setAttribute('aria-pressed',V3._rkPrev);};}
  requestAnimationFrame(V3.lines);};})();
@@ -5605,18 +5608,18 @@ V3.lines=function(){const h=$('#home'),o=h&&$('.h-orbit',h),svg=o&&$('.h-lines',
  const R=o.getBoundingClientRect();if(!R.width||!R.height)return;const mob=V3.mob();let s='';
  svg.setAttribute('viewBox','0 0 '+R.width+' '+R.height);
  let sz,cx=R.width/2,cy,top;
- if(mob){sz=Math.max(200,Math.min(R.width,R.height));top=Math.max(0,(R.height-sz)/2);cy=top+sz/2;}
- else{sz=Math.max(240,Math.min(R.height*.98,R.width-2*270));cy=R.height/2;top=cy-sz/2;}
+ if(mob){sz=Math.max(190,Math.min(R.width-150,R.height*.78));top=Math.max(0,(R.height-sz)/2);cy=top+sz/2;}
+ else{sz=Math.max(240,Math.min(R.height*.92,R.width-2*250));cy=R.height/2;top=cy-sz/2;}
  Object.assign(tw.style,{width:sz+'px',height:sz+'px',left:(cx-sz/2)+'px',top:top+'px',transform:'none'});
  const half=sz/2,btns=$$('.sat2',h);
  btns.forEach((b,i)=>{let px,py,ex,ey;const left=i<3,row=i%3;b.style.position='absolute';
-  if(mob){const bw=84,colX=left?Math.max(bw/2+2,cx-half*.62):Math.min(R.width-bw/2-2,cx+half*.62);
-   const gap=96,bh=88;let last=top+sz*.6-bh/2+8,first=last-2*gap;if(first-bh/2<0){last+=bh/2-first;first=bh/2;}px=colX;py=first+gap*row;
-   b.style.left=px+'px';b.style.top=py+'px';b.style.transform='translate(-50%,-50%) scale(.92)';ex=left?px+30:px-30;ey=py-10;}
-  else{const dy=(row-1)*Math.min(132,sz*.26),out=[0,36,24][row],bw=b.offsetWidth||210;
-   const anchor=left?cx-half*.44-out:cx+half*.44+out;px=left?anchor-bw:anchor;py=cy+dy-sz*.1;
+  if(mob){const colX=left?40:R.width-40;
+   const gap=Math.min(100,Math.max(84,sz*.4));let first=cy-gap;if(first<44)first=44;px=colX;py=first+gap*row;
+   b.style.left=px+'px';b.style.top=py+'px';b.style.transform='translate(-50%,-50%) scale(.85)';ex=left?px+30:px-30;ey=py-10;}
+  else{const dy=(row-1)*Math.min(128,sz*.3),out=[0,26,0][row],bw=b.offsetWidth||210;
+   const anchor=left?cx-half*.9-out:cx+half*.9+out;px=left?anchor-bw:anchor;py=cy+dy;
    b.style.left=px+'px';b.style.top=py+'px';b.style.transform='translateY(-50%) scale(.9)';b.style.transformOrigin=left?'100% 50%':'0 50%';ex=left?anchor-6:anchor+6;ey=py;}
-  const sx=cx+(left?-1:1)*half*.13,sy=cy-half*.05+(ey-cy)*.2,mx=(sx+ex)/2,my=(sy+ey)/2-14;
+  const sx=cx+(left?-1:1)*half*.35,sy=cy+(ey-cy)*.3,mx=(sx+ex)/2,my=(sy+ey)/2-14;
   s+='<path class="hl-b" d="M'+sx+','+sy+' Q'+mx+','+my+' '+ex+','+ey+'"/><path class="hl-f" data-i="'+i+'" d="M'+ex+','+ey+' Q'+mx+','+my+' '+sx+','+sy+'"/><circle cx="'+ex+'" cy="'+ey+'" r="2.4"/>';});
  svg.innerHTML=s;
  btns.forEach(b=>{b.onmouseenter=()=>{const p=$('.hl-f[data-i="'+b.dataset.i+'"]',svg);if(p)p.classList.add('on');};b.onmouseleave=()=>$$('.hl-f',svg).forEach(p=>p.classList.remove('on'));});};
@@ -5625,6 +5628,7 @@ V3.lines=function(){const h=$('#home'),o=h&&$('.h-orbit',h),svg=o&&$('.h-lines',
 (function(){const css=`
 body:not(.on-home) #simTg{display:none}
 #home .rk-prev{display:none!important}
+#home .h-legend .rk-prev{display:none!important}
 #simTg{position:fixed;z-index:32;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 12px 10px;border-radius:14px 0 0 14px;
  background:rgba(12,14,11,.88);border:1px dashed rgba(198,255,52,.45);border-right:0;color:var(--dim);font:600 9px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #simTg:hover{background:rgba(24,30,18,.92)}
@@ -5651,7 +5655,7 @@ body:not(.on-home) #simTg{display:none}
 }
 `;const s=document.createElement('style');s.id='simcss';s.textContent=css;document.head.appendChild(s);
  const b=document.createElement('button');b.id='simTg';b.setAttribute('aria-pressed','false');b.title='Demo only: simulate the completed venture';
- b.innerHTML='<span class="sw2"></span><span class="tl">Completed view</span><small>Demo only</small>';document.body.appendChild(b);
+ b.innerHTML='<span class="sw2"></span><span class="tl">Completed view</span><small>Demo only</small>';V3._rkPrev=false;
  b.onclick=()=>{V3._rkPrev=!V3._rkPrev;b.setAttribute('aria-pressed',V3._rkPrev);};
  /* on a phone the toggle sits just above the morning briefing */
  const place=()=>{if(!V3.mob()){b.style.top='';return;}const br=document.getElementById('hbrief');if(!br||!br.offsetParent){b.style.top='';return;}
