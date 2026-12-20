@@ -5662,9 +5662,352 @@ body:not(.on-home) #simTg{display:none}
   const r=br.getBoundingClientRect();b.style.top=Math.max(70,r.top-b.offsetHeight-8)+'px';};
  setInterval(()=>{if(document.body.classList.contains('on-home'))place();},300);addEventListener('resize',place);})();
 
+/* =====================================================================
+   v4.0 · The folder of 20 December 2026, applied in full (Prototype Brief v1.3,
+   Gap List v2.9, Full Venture Case v1.1). The sample is Pharma Cold Chain
+   Record at 17 December 2026; names from the names register; no day counts;
+   no beta wording; Home, never Command Centre.
+   ===================================================================== */
+window.V4={};
+/* ---------- 1. one vocabulary on every screen: names, dates, words ---------- */
+V4.D0=new Date(2026,4,30);/* the first read: 30 May 2026 */
+V4.MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+V4.date=n=>{const d=new Date(V4.D0.getTime()+(n-1)*864e5);return d.getDate()+' '+V4.MON[d.getMonth()];};
+V4.MAP=[
+ ['Sanad, then Fleetmora','Pharma Cold Chain Record'],['Fleetmora','Pharma Cold Chain Record'],['SANAD','PHARMA COLD CHAIN RECORD'],['Sanad','Pharma Cold Chain Record'],
+ ['Nour Halim','Nour Ghoneimy'],['Hany Adly','Hazem Ellethy'],['Salma Fathy','Salma Wardany'],['Mariam Sobhy','Mariam Zidany'],['Tarek Mansour','Tamer Siddiky'],
+ ['Hana Mostafa','Hana Rifaay'],['Laila Fawzy','Laila Gaafary'],['Rana Saleh','Rana Shokeiry'],['Sherif Hamdy','Sherif Mahrousy'],['Yasmin Adel','Yasmin Qenawy'],
+ ['Basalt Seed Fund','Obsidra Seed Fund'],['Nile Angels','Lumarra Angels'],['Corridor Ventures','Vantrell Ventures'],['Delta Seed Partners','Zemvora Seed Partners'],['Delta Seed Fund','Zemvora Seed Partners'],
+ ['Harbour Capital','Kalvessa Capital'],['Wadi Angels','Sandrel Angels'],['Bayan Fund','Tessarine Fund'],['Saffron Seed Fund','Calvaro Seed Fund'],['Lighthouse Angels','Pharovel Angels'],
+ ['Gulf Pharma Logistics','Medivara Logistics'],['Amal Ventures','Vantrell Ventures'],['Cairo Impact Capital','Tessarine Fund'],
+ ['Masar Freight','Routanza Freight'],['Baraka Foods','Crunavi Foods'],['Wasla','Haulvine'],['Tayseer','Approqa'],['Qalam','Harfora'],
+ ['QQ-SND-','QQ-PCC-'],
+ ['QuidQuo · closed beta','QuidQuo opens by invitation'],['Accounts are created by invitation during the closed beta','QuidQuo opens by invitation'],
+ ['Founding-member credit · closed beta','Founding-member credit'],['free in the closed beta','$0 while you\u2019re a founding member'],['Free in the closed beta','$0 while you\u2019re a founding member'],
+ ['during the closed beta','while you\u2019re a founding member'],['in the closed beta','for founding members'],['the closed beta','founding membership'],['Closed beta','Founding members'],['closed beta','founding members'],
+ ['Command Centre','Home'],['Command centre','Home'],['command centre','Home'],
+ ['Month 6 recap','November recap'],['month 6','November'],['Month 6','November'],
+ ['1,970 of 3,992','214 of 3,992'],
+ ['No holders yet. Investor Relations takes over at the close','One holder so far: Mariam Zidany, USD 50,000 on a SAFE, closed 28 November with all four milestones recorded. Investor Relations took over at the close'],
+ ['No holders yet. I take over at the close','One holder so far: Mariam Zidany, USD 50,000 on a SAFE, closed 28 November. I took over at the close'],
+ ['No holders yet','One holder so far: Mariam Zidany, USD 50,000 on a SAFE']
+];
+V4.WORDS=[[/\bHany\b/g,'Hazem'],[/\bHalim\b/g,'Ghoneimy'],[/\bFathy\b/g,'Wardany'],[/\bAdly\b/g,'Ellethy'],[/\bTarek\b/g,'Tamer'],[/\bBasalt\b/g,'Obsidra'],[/\bBasalt\u2019s\b/g,'Obsidra\u2019s']];
+V4.WHOLE={SN:'PC',NH:'NG',HA:'HE',SF:'SW',SND:'PCC'};
+V4.fix=function(s){if(!s||s.length<2)return s;let o=s;
+ if(V4.WHOLE[s.trim()]&&s.trim().length<=3)return s.replace(s.trim(),V4.WHOLE[s.trim()]);
+ for(const [a,b] of V4.MAP)if(o.indexOf(a)>-1)o=o.split(a).join(b);
+ for(const [r,b] of V4.WORDS)o=o.replace(r,b);
+ o=o.replace(/\b([Dd])ay (\d{1,3})\b/g,(m,d,n)=>V4.date(+n));
+ return o;};
+V4.walk=function(root){if(!root)return;const doc=root.ownerDocument||root;const w=doc.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,null);let n=root.nodeType===1?root:w.nextNode();
+ for(;n;n=w.nextNode()){if(n.nodeType===3){const p=n.parentNode;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))continue;const v=V4.fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+  else{for(const at of ['title','placeholder','aria-label','alt']){const a=n.getAttribute&&n.getAttribute(at);if(a){const v=V4.fix(a);if(v!==a)n.setAttribute(at,v);}}
+   if(n.nodeName==='IFRAME')V4.hookFrame(n);}}};
+V4.watch=function(doc){if(!doc||doc._v4)return;doc._v4=1;V4.walk(doc.body);
+ new (doc.defaultView||window).MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){const v=V4.fix(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v;}else m.addedNodes.forEach(x=>{if(x.nodeType===3){const v=V4.fix(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v;}else if(x.nodeType===1)V4.walk(x);});}})
+  .observe(doc.body,{childList:true,subtree:true,characterData:true});};
+V4.hookFrame=function(f){if(f._v4)return;f._v4=1;const go=()=>{try{const d=f.contentDocument;if(d&&d.body){d._v4=0;V4.watch(d);}}catch(e){}};f.addEventListener('load',go);go();};
+/* the data itself, so anything built later reads the new names */
+(function(){const seen=new WeakSet();const deep=(o,dep)=>{if(!o||typeof o!=='object'||seen.has(o)||dep>6)return;seen.add(o);
+  for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){const f=V4.fix(v);if(f!==v)try{o[k]=f;}catch(e){}}else if(v&&typeof v==='object'&&(Array.isArray(v)||Object.getPrototypeOf(v)===Object.prototype))deep(v,dep+1);}};
+ ['V3','AG','FEED','WORK','LIVE','STAGES','REC','SECTIONS','INVESTORS','CONN','FILES','FLOWS','VENTURES'].forEach(n=>{try{const o=eval(n);if(o)deep(o,0);}catch(e){}});})();
+
+/* ---------- 2. the record at 17 December 2026 (Full Venture Case v1.1) ---------- */
+(function(){try{
+ const F=id=>INVESTORS.find(i=>i.id===id);
+ const ob=F('basalt');if(ob)Object.assign(ob,{am:'USD 300K',f:'Pre-seed lead · cold chain and logistics software',nx:'Terms read: two questions to Obsidra wait for Nour',
+  log:[{w:'15 Dec',t:'Advance',from:'Disclose',to:'Negotiate',r:'Lead terms received: USD 300,000 at a USD 3.0M post-money cap'},{w:'26 Oct',t:'Advance',from:'Align',to:'Disclose',r:'Fit confirmed on a call'}]});
+ const okPh=p=>{try{return typeof PH==='function'&&!!PH(p);}catch(e){return false;}};const clPh=['closed','close','won','invested','committed','commit'].find(okPh);
+ const mz=F('mariam');if(mz)Object.assign(mz,clPh?{ph:clPh}:{},{am:'USD 50K',nx:'Holder: the December update, Sealed, sent 16 December',
+  log:[{w:'28 Nov',t:'Close',from:'Commit',to:'Closed',r:'All four milestones recorded by the founders; SAFE'},{w:'17 Nov',t:'Advance',from:'Disclose',to:'Commit',r:'Committed USD 50,000'},{w:'4 Nov',t:'Advance',from:'Align',to:'Disclose',r:'Data room shared'}]});
+ const tm=F('tarek');if(tm)Object.assign(tm,{rs:'Stage mismatch',log:[{w:'5 Nov',t:'Pass',from:'Connect',to:'Passed',r:'Stage mismatch'},{w:'6 Nov',t:'Access',from:'',to:'',r:'Data-room access withdrawn; history kept'}]});
+ const sl=F('slc');if(sl)Object.assign(sl,{n:'Kalvessa Capital',f:'Riyadh · seed, logistics',ty:'VC',ph:'connect'});
+ INVESTORS.forEach(i=>{if(!['basalt','mariam','tarek','slc'].includes(i.id)&&!['passed','withdrawn','closed'].includes(i.ph))i.ph='scouting';});
+ const m=V3.MODS&&V3.MODS.find(x=>x.id==='s13');if(m){m.st='live';}
+ V3.hmi=Object.assign(V3.hmi||{},{reading:.62,activeDays:5,ofDays:7});
+}catch(e){console.warn('v4 record',e);}})();
+
+/* ---------- 3. styles: Olive, the seed, the split pane, the new panels ---------- */
+(function(){const css=`
+body.light{--lime:#4E7400;--acid:#4E7400}
+body.light .btn.pri,body.light .avatar,body.light .mini:hover{background:#4E7400!important}
+/* the sign-up hero: the venture as a seed */
+.auth-vis .av-ae,.auth-vis .av-orb{display:none!important}
+.v4-seed{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v4-seedlbl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:600 9.5px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--graph);white-space:nowrap}
+/* onboarding: the venture and its members above the record */
+.v4-split{margin:-4px 0 14px;padding:12px;border-radius:14px;border:1px solid var(--edge);background:linear-gradient(160deg,rgba(198,255,52,.05),rgba(14,17,13,.6));display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.v4-split .vs-v{position:relative;height:96px}
+.v4-split .vs-v canvas{width:100%;height:100%}
+.v4-split .vs-st{font:600 9.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acid);margin-bottom:6px}
+.v4-mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.v4-m{padding:8px;border-radius:10px;border:1px solid var(--edge);background:rgba(244,246,238,.03);min-width:0}
+.v4-m b{display:block;font:500 12.5px var(--f-disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v4-m span{display:block;font-size:11px;color:var(--graph)}
+.v4-m.pending{border-style:dashed;opacity:.7}
+@media (max-width:640px){.v4-split{grid-template-columns:1fr}.v4-split .vs-v{height:80px}.v4-mem{grid-template-columns:1fr}}
+/* the briefing: answer in place */
+.v4-reply{display:flex;gap:8px;align-items:center;margin:10px 2px 4px;padding:6px 6px 6px 12px;border-radius:12px;border:1px solid var(--edge2);background:rgba(10,12,9,.6)}
+.v4-reply input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--bone);font:13px var(--f-body)}
+.v4-reply button{padding:6px 12px;border-radius:9px;background:var(--lime);color:var(--carbon);font-weight:500;font-size:12px}
+.v4-slot{font:600 9.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--graph);margin:4px 2px 0}
+/* panels */
+.v4-tbl{width:100%;border-collapse:collapse;font-size:12.5px}.v4-tbl th{text-align:left;font:600 9.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acid);padding:9px 10px;border-bottom:1px solid var(--edge)}
+.v4-tbl td{padding:9px 10px;border-bottom:1px solid rgba(244,246,238,.06);vertical-align:top}.v4-tbl td small{display:block;color:var(--graph);font-size:11px}
+.v4-tw{overflow-x:auto;border:1px solid var(--edge);border-radius:14px;background:rgba(10,12,9,.5);margin-top:10px}
+.v4-note{font-size:12px;color:var(--graph);margin:10px 0 0;line-height:1.5}
+.v4-int{display:inline-flex;align-items:center;gap:6px;font:600 9.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--hold);border:1px dashed rgba(255,176,32,.5);border-radius:999px;padding:3px 9px}
+.v4-tog{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(244,246,238,.025);margin-bottom:6px;width:100%;text-align:left}
+.v4-tog b{font-size:13.5px;font-weight:500;display:block}.v4-tog small{font-size:12px;color:var(--graph)}
+.v4-fixed{font-size:12.5px;color:var(--dim);padding:10px 12px;border-left:2px solid var(--lime);background:rgba(198,255,52,.05);border-radius:0 10px 10px 0;margin:8px 0 14px}
+.v4-res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.v4-res div{padding:8px;border-radius:10px;border:1px solid var(--edge);font-size:11.5px;text-align:center}
+.v4-res div.on{border-color:var(--up);color:var(--up);background:rgba(0,229,160,.06)}
+.v4-qr{display:flex;gap:14px;align-items:center;margin-top:12px}.v4-qr svg{width:84px;height:84px;background:#F4F6EE;border-radius:8px;padding:6px}
+.v4-ask{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--edge2);background:rgba(198,255,52,.04)}
+.v4-ask textarea{width:100%;min-height:64px;background:var(--c850);border:1px solid var(--edge);border-radius:10px;padding:10px;color:var(--bone);font:13px var(--f-body);resize:vertical;outline:0;margin:8px 0}
+.v4-opt{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--dim);margin-top:8px;cursor:pointer}.v4-opt input{margin-top:2px;accent-color:var(--lime)}
+.v4-yr{display:grid;gap:8px;margin-top:10px}.v4-yr div{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(244,246,238,.025)}
+.v4-yr span{font:500 11.5px var(--f-mono);color:var(--acid)}.v4-yr b{font-size:13px;font-weight:500}.v4-yr p{margin:2px 0 0;font-size:12px;color:var(--graph)}
+.v4-hmi b{color:var(--lime)}
+@media (max-width:900px){#hTitle b{font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}}
+`;const s=document.createElement('style');s.id='v4css';s.textContent=css;document.head.appendChild(s);})();
+
+/* the title in the top bar: the venture's name and its state, never a day count */
+V3.drawTitle=function(){const t=document.getElementById('hTitle');if(t)t.innerHTML='<div class="lbl">Raising \u00b7 17 December 2026</div><b>Pharma Cold Chain Record</b><span>A temperature record at every handover, for distributors serving hospitals</span>';};
+
+/* ---------- 4. the sign-up hero: the venture as a seed (Brief S1, A1) ---------- */
+V4.seed=function(host,opt){opt=opt||{};if(!window.THREE||host._seed)return;host._seed=1;const T=THREE;const cv=document.createElement('canvas');cv.className='v4-seed';host.appendChild(cv);
+ let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){return;}r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,50);sc.add(new T.HemisphereLight(0xe8ece2,0x0a0b0a,.6));const k=new T.DirectionalLight(0xffffff,1.2);k.position.set(2,4,3);sc.add(k);
+ const LIME=new T.Color('#C6FF34'),g=new T.Group();sc.add(g);
+ const core=new T.Mesh(new T.IcosahedronGeometry(.62,1),new T.MeshStandardMaterial({color:0x1a1d19,metalness:.5,roughness:.35,flatShading:true}));core.position.y=.9;g.add(core);
+ const wire=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(.64,1)),new T.LineBasicMaterial({color:0xF4F6EE,transparent:true,opacity:.28}));wire.position.y=.9;g.add(wire);
+ const shell=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1.15,0)),new T.LineBasicMaterial({color:LIME,transparent:true,opacity:.18}));shell.position.y=.9;g.add(shell);
+ const ln=(R,op,col)=>{const p=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;p.push(new T.Vector3(Math.cos(a)*R,0,Math.sin(a)*R));}return new T.Line(new T.BufferGeometry().setFromPoints(p),new T.LineBasicMaterial({color:col||LIME,transparent:true,opacity:op}));};
+ [[.7,.5],[1.1,.18],[1.6,.12],[2.1,.08]].forEach(([R,o],i)=>g.add(ln(R,o,i?0x8A8A85:LIME)));
+ const cw=document.createElement('canvas');cw.width=cw.height=64;const cg=cw.getContext('2d'),gr=cg.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');cg.fillStyle=gr;cg.fillRect(0,0,64,64);
+ const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cw),color:LIME,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending}));glow.scale.setScalar(2.6);glow.position.y=.9;g.add(glow);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0;
+ (function f(){if(!cv.isConnected){r.dispose();return;}const w=cv.clientWidth,h=cv.clientHeight;if(w&&h){r.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,3.2,6.2);cam.lookAt(0,.75,0);cam.updateProjectionMatrix();}
+  t+=.016;if(!reduce){core.rotation.y+=.004;wire.rotation.y+=.004;shell.rotation.y-=.002;core.position.y=wire.position.y=.9+Math.sin(t*1.2)*.05;}glow.material.opacity=.14+Math.sin(t*1.6)*.05;r.render(sc,cam);requestAnimationFrame(f);})();};
+V4.heroFix=function(){document.querySelectorAll('.auth-vis .av-stage').forEach(st=>{if(st.querySelector('.v4-seed'))return;V4.seed(st);if(!st.querySelector('.v4-seedlbl'))st.insertAdjacentHTML('beforeend','<span class="v4-seedlbl">Your venture \u00b7 a seed</span>');});};
+
+/* ---------- 5. the notice: information, not a gate (Brief S2, A3) ---------- */
+V4.noticeFix=function(){document.querySelectorAll('.cns2').forEach(c=>{if(c._v4)return;c._v4=1;
+ c.querySelectorAll('.cns-r.req').forEach(rw=>{if(!rw.classList.contains('on'))try{rw.click();}catch(e){}rw.classList.add('on');const b=rw.querySelector('.cns-bx');if(b)b.style.visibility='hidden';const em=rw.querySelector('.cns-tx b em');if(em)em.textContent='Information';});
+ const go=c.querySelector('.cns-go');if(go){go.disabled=false;go.removeAttribute('disabled');go.classList.remove('off');if(/agree|accept|confirm/i.test(go.textContent))go.textContent='Continue';}
+ const law=c.querySelector('.cns-lead');if(law&&!c.querySelector('.v4-nn'))law.insertAdjacentHTML('afterend','<p class="v4-note v4-nn" style="margin:-6px 0 14px">This is a notice, not a gate: nothing here needs your agreement to continue. The one question is the improvement permission below, off unless you say yes, and you can change it in Profile at any time.</p>');});};
+
+/* ---------- 6. onboarding: the venture and its members above the record (Brief S3, A6) ---------- */
+V4.STATE=['Seed','Walls drawn','Scanned','Staffed','Living'];
+V4.splitFix=function(){document.querySelectorAll('.ov.entry .outp-b').forEach(b=>{if(b.querySelector('.v4-split'))return;
+ const f=(V3.FORM||{}),st=f.t>0?3:f.s>0?2:f.n?1:0;
+ const mem=[['Nour Ghoneimy','Domain \u00b7 full time \u00b7 50%',''],['Hazem Ellethy','Technical \u00b7 35%',''],['Salma Wardany','15% \u00b7 recorded by proxy','pending']];
+ b.insertAdjacentHTML('afterbegin','<div class="v4-split"><div class="vs-v"><svg viewBox="0 0 120 96" width="100%" height="100%"><ellipse cx="60" cy="78" rx="50" ry="11" fill="none" stroke="#8A8A85" stroke-opacity=".35"/><ellipse cx="60" cy="78" rx="30" ry="7" fill="none" stroke="#C6FF34" stroke-opacity=".6"/><polygon points="60,18 82,40 74,66 46,66 38,40" fill="#1a1d19" stroke="#F4F6EE" stroke-opacity=".35"/><polyline points="38,40 60,48 82,40 M60,48 60,66" fill="none" stroke="#F4F6EE" stroke-opacity=".2"/><circle cx="60" cy="42" r="26" fill="#C6FF34" fill-opacity=".06"/></svg></div><div><div class="vs-st">The venture \u00b7 '+V4.STATE[st]+'</div><div class="v4-mem">'+mem.map(m=>'<div class="v4-m '+m[2]+'"><b>'+m[0]+'</b><span>'+m[1]+'</span></div>').join('')+'</div></div></div>');
+ });};
+
+/* ---------- 7. the Index: an early reading, with the counts behind it (Brief S8, X9) ---------- */
+(function(){const rv=V3.renderVitals;V3.renderVitals=function(){rv.apply(this,arguments);try{if(V3.homeOn)return;const l=document.querySelector('#stats .vlab');if(l&&!l.querySelector('.v4-hmi')){const s=l.querySelector('.vl-s');if(s)s.innerHTML='<span class="v4-hmi">Nour\u2019s reading <b class="mono">0.62</b> \u00b7 5 of 7 active days \u00b7 early</span>';}}catch(e){console.warn('v4 hmi',e);}};renderStats=V3.renderVitals;})();
+
+/* ---------- 8. the briefing: morning by default, answerable in place (Brief S7, B7, X7) ---------- */
+V4.brief={noon:false,night:false};
+V4.briefFix=function(){const h=document.getElementById('hbrief');if(!h||h.querySelector('.v4-reply'))return;const host=h.querySelector('.actp-b')||h;
+ host.insertAdjacentHTML('afterbegin','<div class="v4-slot">Morning briefing \u00b7 17 December</div>');
+ host.insertAdjacentHTML('beforeend','<form class="v4-reply"><input placeholder="Reply to Aether about this briefing" aria-label="Reply to Aether"><button type="submit">Reply</button></form>');
+ const fm=host.querySelector('.v4-reply');fm.onsubmit=e=>{e.preventDefault();const v=fm.querySelector('input').value.trim();try{openChat('aether');}catch(x){}setTimeout(()=>{const ta=document.querySelector('.ov.on .composer textarea');if(ta&&v){ta.value=v;ta.dispatchEvent(new Event('input',{bubbles:true}));}},420);fm.querySelector('input').value='';};};
+
+/* ---------- 9. Profile: briefing times, the fixed line, the access review (Brief S16, E3, E8, X6) ---------- */
+V4.access=function(){const rows=[['Nour Ghoneimy','Founder \u00b7 admin','Everything on the record','Today'],['Hazem Ellethy','Founder','Everything except Nour\u2019s private notes','Today'],['Salma Wardany','Founder, by proxy','Read only, until she joins','\u2014'],
+ ['Obsidra Seed Fund','Investor, outside QuidQuo','Data room: two sections granted, two held \u00b7 verified link, metered and expiring','12 Dec'],['Mariam Zidany','Holder, outside QuidQuo','Holder updates \u00b7 verified link','16 Dec'],['Tamer Siddiky','Withdrawn','Access withdrawn 6 Nov; history kept','\u2014'],
+ ['Accounting connector','Connector','Read invoices and bank feeds \u00b7 never synced','\u2014']];
+ ovShell({title:'Access review',sub:'Pharma Cold Chain Record \u00b7 every member, Permission and connector',body:'<div class="wrap"><div class="v4-tw"><table class="v4-tbl"><tr><th>Who or what</th><th>Role</th><th>Can see or do</th><th>Last used</th></tr>'+rows.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="mono">'+r[3]+'</td></tr>').join('')+'</table></div><p class="v4-note">Withdrawing access takes one click and keeps the history. '+V3.label+'</p></div>'});};
+(function(){const op=openProfile;openProfile=function(){op.apply(this,arguments);const el=STACK[STACK.length-1];if(!el)return;const w=el.querySelector('.ov-b .wrap')||el.querySelector('.ov-b');if(!w||w.querySelector('.v4-prof'))return;
+ const tg=(k,t,s)=>'<button class="v4-tog" data-k="'+k+'"><span style="flex:1"><b>'+t+'</b><small>'+s+'</small></span><span class="sw'+(k==='morning'||V4.brief[k]?' on':'')+'"></span></button>';
+ w.insertAdjacentHTML('afterbegin','<div class="v4-prof" style="margin-bottom:22px"><div class="lbl" style="margin-bottom:8px">Your briefings</div>'+tg('morning','Morning briefing','From Aether, every morning in your time zone')+tg('noon','Noon briefing','The same in form, at noon')+tg('night','Night briefing','The same in form, in the evening')+
+  '<div class="v4-fixed">Anything that needs your confirmation always reaches you.</div><button class="btn" id="v4acc">Open the access review</button></div>');
+ w.querySelectorAll('.v4-tog').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='morning'){toast&&toast('The morning briefing is the default; set its time or switch it to weekly in rhythm settings.');return;}V4.brief[k]=!V4.brief[k];b.querySelector('.sw').classList.toggle('on',V4.brief[k]);});
+ w.querySelector('#v4acc').onclick=V4.access;
+ w.querySelectorAll('.tog').forEach(t=>{if(!t.nextElementSibling||!t.nextElementSibling.classList.contains('v4-fixed2'))t.insertAdjacentHTML('afterend','<div class="v4-fixed v4-fixed2" style="margin:-2px 0 10px;font-size:11.5px">Anything that needs your confirmation always reaches you.</div>');});};})();
+
+/* ---------- 10. the investor's view: Ask a question, the opt-ins (Brief S12, D6) ---------- */
+(function(){if(!V3open||!V3open.investorView)return;const iv=V3open.investorView;V3open.investorView=function(){iv.apply(this,arguments);const el=STACK[STACK.length-1];if(!el)return;const w=el.querySelector('.ov-b .wrap')||el.querySelector('.ov-b');if(!w||w.querySelector('.v4-ask'))return;
+ w.insertAdjacentHTML('beforeend','<div class="v4-ask"><div class="lbl">Ask a question to the founder</div><textarea placeholder="Your question goes to Nour Ghoneimy, who answers it herself."></textarea><button class="btn pri" id="v4q">Send the question</button>'+
+  '<label class="v4-opt"><input type="checkbox"> Send me news from Pharma Cold Chain Record</label><label class="v4-opt"><input type="checkbox"> Tell me when investors can join QuidQuo on their own side</label>'+
+  '<p class="v4-note">Investors join in the next release. Your opt-ins start unticked and you can change them at any time. How QuidQuo holds your details is in the notice.</p></div>');
+ w.querySelector('#v4q').onclick=()=>{const ta=w.querySelector('.v4-ask textarea');if(!ta.value.trim())return;ta.value='';toast&&toast('Sent to the founder. Nour answers questions herself.');};};})();
+
+/* ---------- 11. the Seal's check page: the five results, short link and QR (Brief S13, X5) ---------- */
+V4.qr=function(code){let h=0;for(const c of code)h=(h*31+c.charCodeAt(0))>>>0;let s='';const N=21;const fp=(x,y)=>(x<7&&y<7)||(x>=N-7&&y<7)||(x<7&&y>=N-7);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let on;if(fp(x,y)){const lx=x<7?x:x-(N-7),ly=y<7?y:y-(N-7);on=lx===0||ly===0||lx===6||ly===6||(lx>=2&&lx<=4&&ly>=2&&ly<=4);}else{h=(h*1103515245+12345)>>>0;on=(h>>16)&1;}if(on)s+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>';}
+ return '<svg viewBox="0 0 21 21" fill="#0A0B0A" shape-rendering="crispEdges">'+s+'</svg>';};
+(function(){if(!V3open||!V3open.seal)return;const sl=V3open.seal;V3open.seal=function(code){sl.apply(this,arguments);code=V4.fix(code||'QQ-PCC-0002');const el=STACK[STACK.length-1];if(!el)return;const w=el.querySelector('.ov-b .wrap')||el.querySelector('.ov-b');if(!w||w.querySelector('.v4-res'))return;
+ w.insertAdjacentHTML('beforeend','<div class="v4-qr">'+V4.qr(code)+'<div><div class="lbl">Check this document</div><div class="mono" style="margin-top:4px">quidquo.com/s/'+code.toLowerCase()+'</div><p class="v4-note">No account needed. Anyone holding the document can check it.</p></div></div>'+
+  '<div class="v4-res">'+[['Authentic and unchanged',1],['Altered',0],['Superseded',0],['Withdrawn',0],['Unknown',0]].map(r=>'<div class="'+(r[1]?'on':'')+'">'+r[0]+'</div>').join('')+'</div>'+
+  '<p class="v4-note">Verified on QuidQuo: authentic and unchanged. The Seal states origin, integrity, time and the evidence on record, never merit.</p>');};})();
+
+/* ---------- 12. Investor Relations: the year in review (Brief S14, C24) ---------- */
+V4.year=function(){const ev=[['30 May','The first read','48 of 100 at confidence 0.38; the team staffed and formed'],['28 Jul','The verdict','Real-world validation: Nour chose to proceed'],['22 Aug','The pivot','The target narrowed to distributors serving hospitals; Market and Business model rebuilt'],
+ ['26 Sep','The second read','52 at 0.44 after the second pilot renewed'],['28 Nov','The first close','USD 50,000 from Mariam Zidany on a SAFE, all four milestones recorded; the money moved outside QuidQuo'],['15 Dec','The lead\u2019s terms','Obsidra Seed Fund: USD 300,000 at a USD 3.0M post-money cap, read provision by provision']];
+ ovShell({title:'The year in review',sub:'Pharma Cold Chain Record \u00b7 2026',body:'<div class="wrap"><div class="v4-yr">'+ev.map(e=>'<div><span>'+e[0]+'</span><div><b>'+e[1]+'</b><p>'+e[2]+'</p></div></div>').join('')+'</div><p class="v4-note">Drawn from the record; each moment opens its evidence. '+V3.label+'</p></div>'});};
+(function(){if(!V3open||!V3open.recap)return;const rc=V3open.recap;V3open.recap=function(){rc.apply(this,arguments);const el=STACK[STACK.length-1];const w=el&&(el.querySelector('.ov-b .wrap')||el.querySelector('.ov-b'));if(w&&!w.querySelector('#v4yr'))w.insertAdjacentHTML('beforeend','<button class="btn" id="v4yr" style="margin-top:14px">The year in review</button>');const b=w&&w.querySelector('#v4yr');if(b)b.onclick=V4.year;};})();
+
+/* ---------- 13. the Control Plane console: internal, never seen by users (Brief S17, X8, X25) ---------- */
+V4.cp=function(){const ag=[['Control orchestrator','Routes operational work; escalates to its owner','Running'],['Quality assurance','Tests every build before it ships','Running'],['Evaluation','Runs the evaluation set: trajectory, cross-side leak and threshold cases','Running'],
+ ['Trust and safety','Catches fake profiles and inauthentic Presence content','1 pause on record'],['Support','Platform questions handed over by Aether; never the venture','Running'],['Impact steward','Computes the ALTI Score from structured fields','Running']];
+ const rv=[['Corrections made in the product','Pharma Cold Chain Record','Graded by Karim and Fouad','Each correction becomes a new evaluation case']];
+ ovShell({title:'Control Plane console',sub:'Internal \u00b7 QuidQuo\u2019s own agents \u00b7 never seen by users',body:'<div class="wrap"><span class="v4-int">Internal only</span>'+
+  '<div class="v4-tw"><table class="v4-tbl"><tr><th>Agent</th><th>What it does</th><th>Owner</th><th>Now</th></tr>'+ag.map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>The CTO<small>Fouad, second signatory</small></td><td>'+a[2]+'</td></tr>').join('')+'</table></div>'+
+  '<h3 style="font-size:15px;margin-top:22px">A pause on record</h3><div class="v4-tw"><table class="v4-tbl"><tr><th>When</th><th>What</th><th>Reviewed by</th><th>Appeal</th></tr><tr><td class="mono">June</td><td>A run on Pharma Cold Chain Record paused by trust and safety and reviewed by a person. Nothing was moved.<small>A pause never acts for the user.</small></td><td>The CTO</td><td>Open to Fouad, who did not make it</td></tr></table></div>'+
+  '<h3 style="font-size:15px;margin-top:22px">Expert review</h3><div class="v4-tw"><table class="v4-tbl"><tr><th>Output</th><th>Venture</th><th>Grade</th><th>What it became</th></tr>'+rv.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'<small>improvement permission granted</small></td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</table></div>'+
+  '<h3 style="font-size:15px;margin-top:22px">Evaluation harness</h3><div class="v4-tw"><table class="v4-tbl"><tr><th>Agent version</th><th>Cases</th><th>Passed</th><th>Cost per case</th></tr><tr><td>Every agent version, from Aether to Presence</td><td>/seed/evals.json: trajectory, cross-side leak and threshold cases</td><td>Released only when its cases pass</td><td class="mono">Shown once the CTO wires each agent</td></tr></table></div>'+
+  '<p class="v4-note">Design partners grade only their own venture\u2019s outputs, and outputs from other ventures reach this screen only with the improvement permission. Illustrative example.</p></div>'});};
+(function(){const oh=openHelp;openHelp=function(){oh.apply(this,arguments);const el=STACK[STACK.length-1];const w=el&&(el.querySelector('.ov-b .wrap')||el.querySelector('.ov-b'));if(!w||w.querySelector('#v4cp'))return;
+ w.insertAdjacentHTML('beforeend','<div style="margin-top:22px;padding-top:14px;border-top:1px dashed var(--edge)"><span class="v4-int">Internal only</span> <button class="btn" id="v4cp" style="margin-left:8px">Control Plane console</button><p class="v4-note">Case status in words: open, waiting for you, answered, or closed once you confirm it.</p></div>');w.querySelector('#v4cp').onclick=V4.cp;};})();
+
+/* ---------- 14. the ventures: the sample set and the organisation's roll-up (Brief S16, E5, X21) ---------- */
+V4.org=function(){const v=[['Pharma Cold Chain Record','Raising \u00b7 first close in, lead terms in','Full team','214 of 3,992'],['Haulvine','Raising its seed round','\u2014','\u2014'],['Approqa','After a round','\u2014','\u2014'],
+ ['Harfora','After a round','\u2014','\u2014'],['Routanza Freight','Between rounds','\u2014','\u2014'],['Crunavi Foods','Between rounds','\u2014','\u2014']];
+ ovShell({title:'Organisation roll-up',sub:'Read only \u00b7 usage by venture and cohort',body:'<div class="wrap"><div class="v4-tw"><table class="v4-tbl"><tr><th>Venture</th><th>Where it is</th><th>Plan</th><th>Credits this month</th></tr>'+v.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="mono">'+r[3]+'</td></tr>').join('')+'</table></div>'+
+  '<p class="v4-note">Pooled capacity across the cohort; templates and playbooks shared inside the organisation, never venture data; roles, audit and connector approval in the governance layer. Each venture keeps its own record and its own team. '+V3.label+'</p></div>'});};
+(function(){if(typeof toggleVMenu!=='function')return;const tv=toggleVMenu;toggleVMenu=function(){const r=tv.apply(this,arguments);setTimeout(()=>{document.querySelectorAll('.vmenu').forEach(m=>{if(m.querySelector('#v4org'))return;m.insertAdjacentHTML('beforeend','<button class="vopt" id="v4org"><span class="vi" style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--c700);font:600 10px var(--f-mono);color:var(--lime)">ORG</span><span><div class="vn">Organisation roll-up</div><div class="vs" style="font-size:11px;color:var(--graph)">Six ventures, read only</div></span></button>');m.querySelector('#v4org').onclick=e=>{e.stopPropagation();V4.org();};});},30);return r;};})();
+
+/* ---------- 15. run the passes as screens appear ---------- */
+V4.pass=function(){[V4.heroFix,V4.noticeFix,V4.splitFix,V4.briefFix].forEach(f=>{try{f();}catch(e){console.warn('v4 pass',e);}});};
+V4.watch(document);
+new MutationObserver(()=>{clearTimeout(V4._t);V4._t=setTimeout(V4.pass,60);}).observe(document.body,{childList:true,subtree:true});
+setTimeout(V4.pass,300);
+
+/* =====================================================================
+   v4.1 · The rest of the folder: the record's figures at 17 December
+   (Full Venture Case v1.1) on every section page, the assessment's
+   contributors and confidence dial, the direct door's reconvergence,
+   the plans as the record lived them, and Arabic for the main surfaces.
+   ===================================================================== */
+(function(){const css=`
+.v41{margin:6px 0 18px;padding:16px;border-radius:16px;border:1px solid var(--edge2);background:linear-gradient(160deg,rgba(198,255,52,.06),rgba(14,17,13,.65))}
+.v41 h3{font-size:15px;margin:0 0 4px}.v41 .v41-s{font-size:12px;color:var(--graph);margin:0 0 12px}
+.v41-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.v41-c{padding:12px;border-radius:12px;border:1px solid var(--edge);background:rgba(10,12,9,.55);min-width:0}
+.v41-c .lbl{margin-bottom:8px;display:block}
+.v41-c svg{width:100%;height:auto;display:block;max-height:220px}
+.v41-c svg text{font-family:var(--f-mono);fill:var(--dim)}
+.v41-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.v41-k div{padding:10px;border-radius:10px;border:1px solid var(--edge);background:rgba(244,246,238,.03)}
+.v41-k b{display:block;font:500 17px var(--f-mono)}.v41-k span{font-size:11px;color:var(--graph)}
+.v41-t{width:100%;border-collapse:collapse;font-size:12px}.v41-t th{text-align:left;font:600 9px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acid);padding:6px 8px;border-bottom:1px solid var(--edge)}
+.v41-t td{padding:7px 8px;border-bottom:1px solid rgba(244,246,238,.06);vertical-align:top}.v41-t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+.v41-t tr.q td{color:var(--hold)}
+.v41-gr{display:inline-block;font:600 9px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:5px;margin-left:4px;vertical-align:1px}
+.v41-gr.primary{background:rgba(0,229,160,.14);color:var(--up)}.v41-gr.supported{background:rgba(198,255,52,.12);color:var(--lime)}.v41-gr.interview{background:rgba(127,214,255,.12);color:var(--info)}.v41-gr.estimated{background:rgba(255,176,32,.12);color:var(--hold)}.v41-gr.gap{background:rgba(138,138,133,.15);color:var(--graph)}
+.v41-n{font-size:11.5px;color:var(--graph);margin:10px 0 0;line-height:1.5}
+.v41-wrap{overflow-x:auto}
+.v41-prev{font:600 10px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acid);margin:10px 0 6px}
+.v41-door{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid var(--edge2);background:rgba(198,255,52,.05);font-size:12.5px;color:var(--dim)}
+.v41-door b{color:var(--bone);font-weight:500}.v41-door .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.v41-notice{margin:8px 0 0;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,176,32,.35);background:rgba(255,176,32,.06);color:var(--dim)}
+.v41-sum{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(244,246,238,.03);font-size:13px}
+html[dir=rtl] body{font-family:'IBM Plex Sans Arabic',var(--f-body)}
+html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3,html[dir=rtl] .lbl{font-family:'IBM Plex Sans Arabic',var(--f-disp);letter-spacing:0}
+html[dir=rtl] .mono{direction:ltr;unicode-bidi:isolate}
+`;const s=document.createElement('style');s.id='v41css';s.textContent=css;document.head.appendChild(s);
+ const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap';document.head.appendChild(l);})();
+
+window.V41={};
+V41.gr=(g)=>'<span class="v41-gr '+g+'">'+g+'</span>';
+V41.box=(t,s,inner)=>'<div class="v41"><h3>'+t+'</h3><p class="v41-s">'+s+'</p>'+inner+'<p class="v41-n">Pharma Cold Chain Record, on the record at 17 December 2026. Where the detailed working below shows an earlier draft, these figures govern. '+V3.label+'</p></div>';
+V41.tbl=(h,rows,num)=>'<div class="v41-wrap"><table class="v41-t"><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr'+(r._q?' class="q"':'')+'>'+r.map((c,i)=>'<td'+((num||[]).includes(i)?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</table></div>';
+V41.bars=(rows,max,unit)=>{const W=360,bh=20,gap=10,H=rows.length*(bh+gap);let g='';rows.forEach((r,i)=>{const y=i*(bh+gap),w=Math.max(2,r[1]/max*(W-96-130));g+='<text x="0" y="'+(y+15)+'" font-size="10.5">'+r[0]+'</text><rect x="96" y="'+y+'" width="'+w+'" height="'+bh+'" rx="4" fill="'+(r[3]||'#C6FF34')+'" fill-opacity="'+(r[4]||.85)+'"/><text x="'+(100+w)+'" y="'+(y+15)+'" font-size="10.5">'+r[2]+'</text>';});return '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';};
+
+/* ---------- section pages ---------- */
+V41.CASE={
+ s2:()=>V41.box('The first read, with its contributors','Same rubric at every read, at the weights for its stage (traction or raising): Desirability 25, Viability 35, Feasibility 30, Impact 10.',
+  '<div class="v41-g"><div class="v41-c"><span class="lbl">Score 48 of 100 · contributors</span>'+V41.bars([['Desirability',13.8,'55 · +13.8'],['Viability',12.6,'36 · +12.6'],['Feasibility',17.1,'57 · +17.1'],['Impact',4.6,'46 · +4.6']],17.1)+'</div>'+
+  '<div class="v41-c"><span class="lbl">Confidence 0.38 · the gates</span>'+V41.dial(.38)+'</div></div>'+
+  '<div class="v41-c" style="margin-top:12px"><span class="lbl">The market correction</span>'+V41.bridge()+'</div>'+
+  '<div class="v41-c" style="margin-top:12px"><span class="lbl">The Finding\u2019s evidence rail</span>'+V41.tbl(['Evidence','Grade','Source'],[['Two paid pilots, USD 1,800 each','primary','Own documents'],['Eleven customer interviews','interview','Own notes'],['Willingness to pay USD 20 per vehicle','interview','Interviews, confidence 0.40'],['9,000 vehicles in three countries','supported','Market\u2019s bottom-up count, market and public'],['Customer retention','gap','Held back: nobody pays the subscription yet'],['Cost per learning milestone USD 1,700','estimated','Founders\u2019 estimate, confidence 0.30']].map(r=>[r[0],V41.gr(r[1]),r[2]]))+'</div>'),
+ s4:()=>V41.box('The market, counted by country','The deck claimed USD 7.0M, which was all logistics spend. Market counted bottom-up: 9,000 vehicles \u00d7 USD 20 \u00d7 12 months.',
+  '<div class="v41-g"><div class="v41-c"><span class="lbl">Sizing layers</span>'+V41.bars([['Regional',29,'USD 29M · context only','#8A8A85',.5],['Deck claim',7,'USD 7.0M','#8A8A85',.7],['Before pivot',2.6,'USD 2.6M','#A8E01F',.7],['Counted',2.2,'USD 2.2M']],29)+'</div>'+
+  '<div class="v41-c"><span class="lbl">By country · USD a year</span>'+V41.bars([['Egypt',984,'984K · 4,100 vehicles'],['Saudi Arabia',840,'840K · 3,500'],['UAE',336,'336K · 1,400','#C6FF34',.5]],984)+'<p class="v41-n">Egypt: two pilots, one renewed '+V41.gr('primary')+' · Saudi Arabia: two distributors ask for handover records '+V41.gr('supported')+' · UAE: evidence still to gather '+V41.gr('gap')+'</p></div></div>'),
+ s5:()=>V41.box('A pricing test, and a model marked stale','Build priced per vehicle; Market read Saudi tenders as paying per handover. The conflict stopped and asked; Build\u2019s price went forward.',
+  V41.tbl(['Price','Per vehicle a month','Counted market','Status'],[['Per vehicle','USD 20.00','USD 2.2M','In use '+V41.gr('interview')],['Per handover','USD 0.15 \u00d7 154 = USD 23.10','USD 2.5M','To test '+V41.gr('estimated')]],[1,2])+
+  '<p class="v41-n">Two conditions reopen it: a Saudi tender priced per handover, or a renewal asking for it. Until then the business model is marked stale for Saudi Arabia and stays visible.</p>'),
+ s7:()=>V41.box('The financial plan, linked','Four assumptions drive every chart and table; every change can be undone. The founders\u2019 estimate, never an investor-facing number written by AI.',
+  '<div class="v41-k"><div><b>USD 20</b><span>per vehicle a month</span></div><div><b>153</b><span>vehicles added a month from month 7</span></div><div><b>USD 28K</b><span>burn a month</span></div><div><b>USD 430K</b><span>cash after the raise</span></div></div>'+
+  '<div class="v41-g" style="margin-top:12px"><div class="v41-c"><span class="lbl">Revenue by year · against the obtainable market</span>'+V41.bars([['Year 1',64,'USD 64K'],['Year 2',459,'USD 459K'],['Year 3',900,'USD 900K · 41%']],900)+'<p class="v41-n">Corrected at source from the strategy\u2019s USD 4.55M, so the teaser and the terms read one figure.</p></div>'+
+  '<div class="v41-c"><span class="lbl">Cash, by scenario</span>'+V41.tbl(['Scenario','Lowest cash','When'],[['Base case','USD 148,000','Month 15'],['Revenue three months late','USD 64,000','Month 18'],['No revenue','Runs out','Month 16']],[1,2])+'</div></div>'+
+  '<div class="v41-g" style="margin-top:12px"><div class="v41-c"><span class="lbl">Use of the raise · USD 400,000</span>'+V41.bars([['Product',160,'USD 160K'],['Sales',120,'USD 120K · Riyadh, Cairo'],['Operations',70,'USD 70K · sensors'],['Reserve',50,'USD 50K']],160)+'</div>'+
+  '<div class="v41-c"><span class="lbl">The eight checks</span>'+V41.tbl(['Check','Reads'],[['The balance sheet balances in every period','0'],['Cash ties to the cash-flow statement','0'],['Profit ties to retained earnings','0'],['Revenue within the obtainable market every year','0'],['Phase costs match the strategy','0'],['People costs tie to the organisation plan','0'],['Funding inflows match the fundraising plan','0'],['Cash never negative without a funding event','0']],[1])+'</div></div>'),
+ s9:()=>V41.box('Readiness, the lead\u2019s terms and ownership','The raise opened once confidence passed 0.40, the agreement was signed (6 October) and the company formed (16 October).',
+  '<div class="v41-g"><div class="v41-c"><span class="lbl">Readiness against the pre-seed bar</span>'+V41.tbl(['Check','Status'],[['Five readiness checks','Met'],['The security review','Not yet']])+'<p class="v41-n">On the record behind them: the agreement signed (6 October), the company formed (16 October), 32 targets approved (18 October), the data room and the financial plan Sealed (24 October).</p>'+'<p class="v41-n">The valuation stays blocked until confidence reaches 0.70 and a populated profit and loss exists.</p></div>'+
+  '<div class="v41-c"><span class="lbl">Obsidra Seed Fund\u2019s terms · 15 December</span>'+V41.tbl(['Provision','Against Nour\u2019s priorities'],[['USD 300,000 at a USD 3.0M post-money cap','Meets: founders stay above 75% (77.7%)'],['Discount within 20%','Meets'],['Pro-rata for the lead only','Meets'],Object.assign(['Most-favoured-nation reaches later instruments','Question: Mariam\u2019s earlier SAFE checked, no better term'],{_q:1}),Object.assign(['Monthly reporting','Question: Nour wants quarterly'],{_q:1})])+'<p class="v41-n">Two questions to Obsidra wait for Nour\u2019s confirmation before anything is sent.</p></div></div>'+
+  '<div class="v41-c" style="margin-top:12px"><span class="lbl">Ownership through the next round · illustrative, counsel confirms</span>'+V41.tbl(['Holder','Today','12% pool, both instruments convert','After a seed round at 20%'],[['Nour Ghoneimy','50.0%','38.9%','31.1%'],['Hazem Ellethy','35.0%','27.2%','21.8%'],['Salma Wardany','15.0%','11.7%','9.3%'],['Mariam Zidany','0.0%','1.7%','1.3%'],['Obsidra Seed Fund','0.0%','10.0%','8.0%']],[1,2,3])+'</div>'),
+ s9b:()=>V41.box('The Build Kit, in both modes','Mode A by default: the kit handed out for an outside build. One output in Mode B.',
+  V41.tbl(['Output','Mode','Status'],[['The dispatch dashboard','Mode A · an outside build','Handed out; tested with five users against one threshold'],['The driver-app prototype','Mode B · built inside','One output, reviewed by the founders']])),
+ s10:()=>V41.box('Every reading, compared','Same rubric each time. What moved and what did not.',
+  '<div class="v41-c">'+V41.slope()+'</div>'+V41.tbl(['Read','Desirability','Viability','Feasibility','Impact','Composite','Confidence'],[['First read · 30 May','55','36','57','46','48','0.38'],['After the pivot · 23 Aug','55','36','57','46','48','0.38'],['Pilot renewed · 26 Sep','55','48','57','46','52','0.44']],[1,2,3,4,5,6])+
+  '<p class="v41-n">Moved: Viability 36 to 48 (a renewal is a customer paying again); retention from held back to one of two pilots renewed; confidence 0.38 to 0.44. Did not move: monthly recurring revenue, because there is no subscriber yet and accounting is not connected.</p>'),
+ s13:()=>V41.box('Holders, after the first close','A closed deal becomes a holding. The money moved between the parties, outside QuidQuo.',
+  V41.tbl(['Holder','Instrument','Amount','Closed','Updates'],[['Mariam Zidany','SAFE','USD 50,000','28 November · four milestones recorded','December update, Sealed (16 Dec), by verified link']],[2])+
+  '<p class="v41-n">The four milestones: terms agreed, documents signed, funds received, receipt confirmed by the founders. The monthly recap feeds each update; every release is confirmed by Nour.</p>'),
+ s14:()=>V41.box('The sources Market watches','A small curated set, each with its reliability; organisations first, partners only in their professional role.',
+  V41.tbl(['Source','Reliability','Status'],[['Curated source 1','0.82','In use'],['Curated source 2','0.74','In use'],['Curated source 3','0.58','On probation']],[1]))
+};
+V41.dial=c=>{const R=58,cx=80,cy=74,pt=a=>[cx+R*Math.cos(Math.PI*(1-a)),cy-R*Math.sin(Math.PI*(1-a))];const arc=(a0,a1,col,w)=>{const p0=pt(a0),p1=pt(a1);return '<path d="M'+p0[0]+','+p0[1]+' A'+R+','+R+' 0 0 1 '+p1[0]+','+p1[1]+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';};
+ const tick=a=>{const p=pt(a),q=[cx+(R+10)*Math.cos(Math.PI*(1-a)),cy-(R+10)*Math.sin(Math.PI*(1-a))];return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#F4F6EE" stroke-width="1.5"/><text x="'+q[0]+'" y="'+(q[1]-4)+'" font-size="9" text-anchor="middle">'+a.toFixed(2)+'</text>';};
+ return '<svg viewBox="0 0 160 96">'+arc(0,1,'#282B26',10)+arc(Math.max(0,c-.08),Math.min(1,c+.08),'rgba(198,255,52,.25)',10)+arc(0,c,'#C6FF34',4)+tick(.4)+tick(.7)+'<text x="80" y="72" font-size="18" text-anchor="middle" fill="#F4F6EE">'+c.toFixed(2)+'</text><text x="80" y="88" font-size="8.5" text-anchor="middle">materials blocked below 0.40</text></svg>';};
+V41.bridge=()=>{const W=300,H=120,sc=v=>v/7*84;const bars=[['Claimed',0,7,'#8A8A85'],['Not cold chain',2.9,4.1,'#FF3B5C'],['Not pharma',2.2,.7,'#FF3B5C'],['Counted',0,2.2,'#C6FF34']];let g='';
+ bars.forEach((b,i)=>{const x=10+i*72,y=H-20-sc(b[1]+b[2]),h=sc(b[2]);g+='<rect x="'+x+'" y="'+y+'" width="48" height="'+h+'" rx="3" fill="'+b[3]+'" fill-opacity=".8"/><text x="'+(x+24)+'" y="'+(y-4)+'" font-size="9.5" text-anchor="middle">'+(i===1||i===2?'\u2212':'')+b[2]+'M</text><text x="'+(x+24)+'" y="'+(H-6)+'" font-size="8.5" text-anchor="middle">'+b[0]+'</text>';});
+ return '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';};
+V41.slope=()=>{const pts=[[48,.38,'30 May'],[48,.38,'23 Aug'],[52,.44,'26 Sep']];const W=300,H=110,x=i=>30+i*120,y=v=>H-24-(v-40)/20*(H-40);let g='<line x1="20" y1="'+y(40)+'" x2="'+(W-10)+'" y2="'+y(40)+'" stroke="#282B26"/>';
+ g+='<polyline points="'+pts.map((p,i)=>x(i)+','+y(p[0])).join(' ')+'" fill="none" stroke="#C6FF34" stroke-width="2"/>';
+ pts.forEach((p,i)=>{const band=(1-p[1])*10;g+='<rect x="'+(x(i)-3)+'" y="'+y(p[0]+band)+'" width="6" height="'+(y(p[0]-band)-y(p[0]+band))+'" fill="rgba(198,255,52,.2)" rx="3"/><circle cx="'+x(i)+'" cy="'+y(p[0])+'" r="4" fill="#C6FF34"/><text x="'+x(i)+'" y="'+(y(p[0])-12)+'" font-size="10" text-anchor="middle">'+p[0]+' · '+p[1].toFixed(2)+'</text><text x="'+x(i)+'" y="'+(H-6)+'" font-size="9" text-anchor="middle">'+p[2]+'</text>';});
+ return '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';};
+(function(){const os=openStage;openStage=function(id){os.apply(this,arguments);try{const el=STACK[STACK.length-1];const f=V41.CASE[id];if(!el||!f||el.querySelector('.v41'))return;const h=el.querySelector('.sd-head');
+ if(h)h.insertAdjacentHTML('afterend',f());else{const b=el.querySelector('.ov-b .wrap')||el.querySelector('.ov-b');if(b)b.insertAdjacentHTML('afterbegin',f());}}catch(e){console.warn('v41 stage',e);}};})();
+
+/* ---------- the free assessment in the entry flow: contributors, dial, preview line ---------- */
+V41.entryFix=function(){document.querySelectorAll('.ov.entry .outp-b').forEach(b=>{const t=b.textContent;
+ if(/Know Your Venture/.test(t)&&/0\.38/.test(t)&&!b.querySelector('.v41-kyv')&&(V3.FORM||{}).s>=6){b.insertAdjacentHTML('beforeend','<div class="v41-kyv v41" style="margin-top:12px"><h3>What made the 48</h3><p class="v41-s">Weighted for a venture that is traction or raising.</p><div class="v41-g"><div class="v41-c">'+V41.bars([['Desirability',13.8,'55 · +13.8'],['Viability',12.6,'36 · +12.6'],['Feasibility',17.1,'57 · +17.1'],['Impact',4.6,'46 · +4.6']],17.1)+'</div><div class="v41-c">'+V41.dial(.38)+'</div></div></div>');}
+ if(/first three tasks/i.test(t)&&!b.querySelector('.v41-prev')){const w=[...b.querySelectorAll('*')].find(e=>/first three tasks/i.test(e.textContent)&&e.children.length<3);if(w)w.insertAdjacentHTML('beforebegin','<div class="v41-prev">Preview: what your team would have done \u00b7 none of it run</div>');}});};
+
+/* ---------- the direct door: reconvergence (Brief S9, B5) ---------- */
+V41.SEN={build:'Build',market:'Market',presence:'Presence',dealflow:'Deal Flow',dealterms:'Deal Terms',investorrel:'Investor Relations',identity:'Identity',assessment:'Assessment',staffing:'Staffing'};
+(function(){const oc=openChat;openChat=function(ag){const r=oc.apply(this,arguments);try{if(!V41.SEN[ag])return r;const el=STACK[STACK.length-1];const col=el&&el.querySelector('.chat-col');if(!col||col.querySelector('.v41-door'))return r;const n=V41.SEN[ag];
+ col.insertAdjacentHTML('afterbegin','<div class="v41-door"><b>The direct door \u00b7 '+n+'.</b> You are talking to '+n+' directly. Aether stays informed: when this thread ends, '+n+' sends Aether a summary, and anything that touches work in flight is told at once.'+(ag==='build'?'<div class="v41-notice">Aether was told at once: this thread redirects the market claim that Presence\u2019s draft post uses. Presence has paused that draft until you finish here.</div>':'')+'<div class="row"><button class="mini" data-v41="end">Finish and send the summary to Aether</button></div></div>');
+ col.querySelector('[data-v41="end"]').onclick=function(){this.disabled=true;col.insertAdjacentHTML('beforeend','<div class="v41-sum"><b>Summary sent to Aether.</b> '+n+' recorded what was decided here, what changed, and what other work it touches. Aether will include it in tomorrow\u2019s briefing.</div>');try{V3.hmiEv&&V3.hmiEv('confirmed');}catch(e){}};}catch(e){console.warn('v41 door',e);}return r;};})();
+
+/* ---------- the plans, as the record lived them (Brief S5, A16, A17) ---------- */
+V41.plans=()=>'<div class="v41"><h3>Your plan, as the record shows it</h3><p class="v41-s">List prices of each senior; founding members pay nothing at first, so every charge shows the list price and USD 0 charged.</p>'+
+ V41.tbl(['When','What happened','Price','Capacity'],[['30 May','The free assessment: the full read, the Finding, the team preview','Free, at QuidQuo\u2019s cost','Capped per assessment'],['30 May','Team: the base team (Aether, the briefing, Identity, Assessment, Staffing) plus Build, Market and Presence','USD 199 a month (79 + 60 + 30 + 30) · USD 0 charged','Pool of 1,592 credits'],['Autumn','The Integrations kit offered for Build','USD 29 a month · declined for now',''],['17 Oct','Full team: Deal Flow, Deal Terms and Investor Relations join','USD 499 a month · USD 0 charged','Pool of 3,992 credits'],['27 Nov','The pool reached its limit; the task in hand finished. Nour chose to wait','Overflow would be USD 0.10 a credit, capped at 400','No task stopped midway'],['December','Usage this month','','214 of 3,992 credits · alerts at 50% and 80%']])+
+ '<div class="v41-g" style="margin-top:12px"><div class="v41-c"><span class="lbl">Questions founders ask</span><p class="v41-n" style="margin:0"><b>Does a higher plan buy a better score?</b> No. The judge behind the score, the Finding and the gates is the strongest model on every plan; Full team\u2019s stronger models work on drafting and research.<br><b>Does adding people cost anything?</b> No, adding people is free.<br><b>What does scheduled work cost?</b> Work that runs overnight, like the briefing, uses half the credits.<br><b>What if I cancel?</b> The team stands down at no charge; the record is kept and Aether\u2019s weekly note continues.</p></div>'+
+ '<div class="v41-c"><span class="lbl">Ask Aether about the plan</span><button class="btn" onclick="openChat(\'aether\')">Ask Aether</button></div></div></div>';
+(function(){const ok=openKit;openKit=function(){ok.apply(this,arguments);try{const el=STACK[STACK.length-1];const w=el&&(el.querySelector('.ov-b .wrap')||el.querySelector('.ov-b'));if(w&&!w.querySelector('.v41'))w.insertAdjacentHTML('afterbegin',V41.plans());}catch(e){console.warn('v41 kit',e);}};})();
+
+/* ---------- Arabic for the main surfaces (FOUNDATION_07: Arabic and right to left) ---------- */
+V41.AR={'Home':'الرئيسية','Agents':'الوكلاء','Your team':'فريقك','Venture Context':'سياق المشروع','Pipeline':'خط الصفقات','Knowledge Base':'قاعدة المعرفة','Knowledge':'المعرفة','Connectors':'الموصلات','Activity':'النشاط','Profile':'الملف الشخصي','Help':'المساعدة','Settings':'الإعدادات',
+ 'Morning briefing':'موجز الصباح','Noon briefing':'موجز الظهيرة','Night briefing':'موجز المساء','What needs you':'ما يحتاجك','What moved':'ما تغيّر','What is waiting':'ما ينتظر','Vital signs':'العلامات الحيوية','Desirability':'الرغبة','Viability':'الجدوى','Feasibility':'قابلية التنفيذ','Impact':'الأثر','Readiness':'الجاهزية','Runway':'المدى النقدي',
+ 'Not yet known':'غير معروف بعد','Confirm':'تأكيد','Decline':'رفض','Stop':'إيقاف','Continue':'متابعة','Back':'رجوع','Close':'إغلاق','Open':'فتح','Reply':'رد','Ask Aether':'اسأل إيثر','Your briefings':'موجزاتك','Open the access review':'افتح مراجعة الوصول','Access review':'مراجعة الوصول',
+ 'Raising · 17 December 2026':'جمع التمويل · ١٧ ديسمبر ٢٠٢٦','Pharma Cold Chain Record':'سجل سلسلة التبريد الدوائية','Know Your Venture':'اعرف مشروعك','Request access':'اطلب الوصول','Sign in':'تسجيل الدخول','Anything that needs your confirmation always reaches you.':'كل ما يحتاج تأكيدك يصلك دائمًا.',
+ 'Illustrative example. Not a real venture\u2019s data.':'مثال توضيحي. ليست بيانات مشروع حقيقي.','Done':'مكتمل','In progress':'قيد التنفيذ','Empty':'فارغ','Simulated':'محاكاة','Needs attention':'يحتاج انتباهًا'};
+V41.lang='en';V41.orig=new WeakMap();
+V41.tr=function(root){if(V41.lang!=='ar'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const k=n.nodeValue.trim();if(V41.AR[k]){if(!V41.orig.has(n))V41.orig.set(n,n.nodeValue);n.nodeValue=n.nodeValue.replace(k,V41.AR[k]);}}};
+V41.setLang=function(l){V41.lang=l;document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');document.documentElement.setAttribute('lang',l);
+ if(l==='ar')V41.tr(document.body);else{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(V41.orig.has(n)){n.nodeValue=V41.orig.get(n);V41.orig.delete(n);}}}
+ try{V3.lines&&V3.lines();}catch(e){}};
+new MutationObserver(ms=>{if(V41.lang!=='ar')return;ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)V41.tr(x);}));}).observe(document.body,{childList:true,subtree:true});
+(function(){const op=openProfile;openProfile=function(){op.apply(this,arguments);try{const el=STACK[STACK.length-1];const p=el&&el.querySelector('.v4-prof');if(!p||p.querySelector('.v41-lang'))return;
+ p.insertAdjacentHTML('afterbegin','<div class="v41-lang" style="margin-bottom:14px"><div class="lbl" style="margin-bottom:8px">Language</div><div class="segb"><button data-l="en" class="'+(V41.lang==='en'?'on':'')+'">English</button><button data-l="ar" class="'+(V41.lang==='ar'?'on':'')+'">العربية</button></div><p class="v4-note">Arabic covers the navigation and the main labels in this version, right to left; longer content follows.</p></div>');
+ p.querySelectorAll('.v41-lang button').forEach(b=>b.onclick=()=>{V41.setLang(b.dataset.l);p.querySelectorAll('.v41-lang button').forEach(x=>x.classList.toggle('on',x===b));});}catch(e){console.warn('v41 lang',e);}};})();
+
+/* ---------- run as screens appear ---------- */
+new MutationObserver(()=>{clearTimeout(V41._t);V41._t=setTimeout(()=>{try{V41.entryFix();}catch(e){}},80);}).observe(document.body,{childList:true,subtree:true});
+
 V3.page('home',1);V3.drawHome();renderStats();
 (function(){const f=finishEntry;finishEntry=function(msg){f(msg);V3.page('home');setTimeout(()=>{V3.drawHome();},420);};})();
 
 </script>
+<script src="v42.js"></script>
+<script src="v43.js"></script>
+<script src="v44.js"></script>
 
 </body></html>
