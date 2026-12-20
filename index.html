@@ -5565,8 +5565,6 @@ V3.formDraw2=function(cv){if(cv._on)return;cv._on=1;const g=cv.getContext('2d'),
   for(let l=0;l<3;l++)for(let c=0;c<4;c++){const i=l*4+c,on=i<B.n,born=B.born[i]||0,age=(now-born)/1000;
    let lift=0,ga=0;if(on&&born&&age<.55&&age>=0){const k=age/.55;lift=(1-k)*(1-k)*14;ga=(1-k)*.9;}else if(on&&born&&age<0){continue;}
    if(on&&i===B.n-1&&!reduce&&(!born||age>.55))ga=.25+.2*Math.sin(t*3);cube(c,l,on,lift,ga);}
-  /* a scan line passes over what is built */
-  if(B.n>0&&!reduce){const sy=oy-((t*.6)%1)*(3*h+s);g.fillStyle='rgba(228,255,166,.18)';g.fillRect(ox-2,sy,8*s+4,1);}
   requestAnimationFrame(draw);})(performance.now());};
 (function(){const ec=entryConsent;entryConsent=function(){V3.formBlocks={n:0,born:{}};return ec.apply(this,arguments);};})();
 

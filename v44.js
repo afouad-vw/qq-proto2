@@ -67,8 +67,9 @@ V44.blob=function(){const h=document.getElementById('hbrief');if(!h)return;h.que
 
 /* ---------- styles ---------- */
 (function(){const css=`
-.v4-split{grid-template-columns:minmax(0,1fr)!important}
-.v4-split .vs-v{display:none!important}
+/* the progress header: words and figures only, no cube shape */
+.vform2 .vf-svg,.vform2 .vf-cv2{display:none!important}
+.vform2 .vf2-n{left:0!important;transform:none!important}
 .br-ae.v44-held{position:relative;width:52px;height:52px;flex:0 0 52px;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important}
 .br-ae.v44-held .v44-blob{position:absolute;inset:0;width:100%;height:100%}
 .br-ae.v44-held img{position:relative;width:42px!important;height:42px!important;margin-top:2px;filter:drop-shadow(0 2px 3px rgba(10,11,10,.45))}
