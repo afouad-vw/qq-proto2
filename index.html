@@ -7386,4 +7386,139 @@ V45X.tour=V45T.open;
 `;const s=document.createElement('style');s.id='v45t3dcss';s.textContent=css;document.head.appendChild(s);})();
 
 </script>
+<script>
+/* v45f.js */
+/* v4.5.4 · the tour, smoother: pieces leave and arrive in one continuous 3D move (no particles, no blur),
+   a camera that glides on one eased path and starts only once the screen has assembled,
+   phone layouts of their own, and the Command Centre slide built from the real Command Centre */
+
+/* ---------- the Command Centre slide: the real overview ---------- */
+(function(){const SC=V45T.SC,by=k=>SC.find(s=>s.k===k);
+ Object.assign(by('cc'),{w:1244,h:720,pw:420,pieces:'.cct,.cc-2>*',cam:['.cc-tiles','.cc-2>*:first-child','.cc-2>*:last-child'],pcam:['.cc-tiles','.cc-2>*:first-child','.cc-2>*:last-child'],
+  build(b){const g=((V45T.cache.cc2||[])[0]||[])[0];b.innerHTML='<div class="t3-ccr"></div>';if(!g)return;$('.t3-ccr',b).appendChild(g);
+   $$('button',g).forEach(x=>{x.removeAttribute('onclick');x.onclick=e=>{e.preventDefault();V45T.note('Each item opens where you answer it. Nothing moves until you confirm.');};});
+   const VAL={'Venture score':52,'Working now':3,'Waiting on you':3};$$('.cct',g).forEach(t=>{const l=((t.querySelector('.lbl')||{}).textContent||'').trim();const v=t.querySelector('.v');if(!v||VAL[l]==null||V45.reduce)return;const n=v.firstChild;if(!n||n.nodeType!==3)return;const f=VAL[l];const t0=performance.now()+500;(function q(t){const k=Math.max(0,Math.min(1,(t-t0)/1100));n.textContent=Math.round(f*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(q);})(performance.now());});
+   /* the team rows breathe: one at a time lights up, as work moves */
+   const rows=$$('.cc-2>*:last-child [class*="row"], .cc-2>*:last-child li',g).slice(0,6);let k=0;const iv=setInterval(()=>{rows.forEach((r,i)=>r.classList.toggle('t3-lit',i===k%rows.length));k++;},1500);
+   const ph=V45T.phone();this.h=ph?Math.min(1100,g.offsetHeight):Math.min(760,g.offsetHeight);b.style.height=this.h+'px';return ()=>clearInterval(iv);}});
+
+ /* phone layouts and camera paths; on a phone each screen fits the width and the camera glides down it */
+ Object.assign(by('home'),{pw:420,phh:640,pcam:['.t3-twin','.t3-sat:nth-of-type(2)','.t3-twin']});
+ Object.assign(by('brief'),{pw:420,pieces:'.t3-bh,.t3-bi,.t3-stats',pcam:['.t3-bfeed','.t3-bi:nth-of-type(3)','.t3-stats']});
+ Object.assign(by('agents'),{pw:420,phh:620,pcam:['.t3-isl']});
+ Object.assign(by('profile'),{pw:420,pcam:['.ag-stagec','.ag-name','.ag-meta']});
+ Object.assign(by('vc'),{pw:420,pieces:'.t3-flow2,.t3-rows .sl',pcam:['.t3-flow2','.t3-rows .sl:nth-child(1)','.t3-rows .sl:nth-child(3)']});
+ Object.assign(by('section'),{pw:420,pieces:'.vz',pcam:['.vz:nth-child(1)','.vz:nth-child(2)','.vz:nth-child(3)','.vz:nth-child(4)']});
+ Object.assign(by('kb'),{pw:420,pcam:['.t3-drop','.t3-files .kfile2:nth-child(4)']});
+ Object.assign(by('pipe'),{pw:420,pcam:['.t3-lanes .lane:nth-child(1)','.t3-lanes .lane:nth-child(3)','.t3-lanes .lane:nth-child(4)']});
+ Object.assign(by('end'),{pw:420,phh:620,pcam:['.t3-twin']});
+ /* desktop camera paths: gentler, fewer stops */
+ by('home').cam=['.t3-twin','.t3-sat:nth-of-type(2)','.t3-sat:nth-of-type(5)'];
+ by('section').pieces='.vz-k,.vz';
+ by('profile').pieces='.ag-stagec,.ag-name,.ag-cta,.ag-meta,.ag-grid>div:last-child>.sec:not(.ag-meta)';
+})();
+
+V45T.phone=()=>innerWidth<700;
+
+/* phone adjustments made after a scene is built */
+V45T.phoneFix=function(k,b,S){
+ if(k==='home'){const tw=$('.t3-twin',b);if(tw){tw.style.cssText+='left:50px;top:0;width:320px;height:380px';}const pos=[[0,390],[140,390],[280,390],[0,515],[140,515],[280,515]];$$('.t3-sat',b).forEach((s,i)=>{if(pos[i]){s.style.left=pos[i][0]+'px';s.style.top=pos[i][1]+'px';}});const l=$('.t3-lines',b);if(l)l.style.display='none';}
+ if(k==='agents'){const sv=$('.t3-islsvg',b);if(sv)sv.setAttribute('preserveAspectRatio','none');}
+ if(k==='end'){const tw=$('.t3-twin',b);if(tw)tw.style.cssText+='left:30px;top:10px;width:360px;height:440px';}
+ if(k==='vc'){const f=$('.t3-flow2',b);if(f&&!f.querySelector('.t3-fin')){const w=document.createElement('div');w.className='t3-fin';[...f.childNodes].forEach(n=>w.appendChild(n));f.appendChild(w);}const rows=$$('.t3-rows .sl',b);rows.slice(3).forEach(r=>r.remove());}
+ if(k==='profile'){const g=$('.ag-grid',b);if(g){$$('.sec',g).forEach(x=>{if(!x.classList.contains('ag-meta'))x.remove();});const m=$('.ag-mode',g);if(m)m.remove();}}
+};
+
+V45T.open=function(){const old=document.getElementById('v45t3');if(old)old.remove();
+ const PH=V45T.phone();
+ V45T.cache={vc:V45T.grab(openVenture,['.flow','.stage-list .sl']),kb:V45T.grab(openKB,['#kbFiles .kfile2']),pipe:V45T.grab(openPipeline,['#ppBoard .lane']),cc2:V45T.grab(openActivity,['#ccB>div']),prof:V45T.grab(()=>openAgent('build'),['.ag-grid'])};
+ const el=document.createElement('section');el.id='v45t3';el.className='t3d'+(PH?' ph':'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','A short tour of QuidQuo');
+ el.innerHTML='<header class="t3-h"><span class="vt-logo">'+(typeof LOGO_MARK!=='undefined'?LOGO_MARK:'')+'</span><span class="lbl">Your team is ready \u00b7 a short tour</span><button class="mini ghost" id="t3Skip">Skip to Home '+I.arr+'</button></header>'+
+  '<div class="t3-b"><div class="t3-stage"></div><div class="t3-copy"><div class="vt-n mono t3-n"></div><h1 class="t3-t"></h1><p class="t3-d"></p><div class="vt-names t3-ag2"></div><div class="t3-note" aria-live="polite"></div>'+
+  '<div class="vt-nav"><button class="btn" id="t3Back">Back</button><div class="vt-dots" id="t3Dots"></div><button class="btn pri" id="t3Next">Next</button></div></div></div>';
+ document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+ const SC=V45T.SC,stage=$('.t3-stage',el);let cur=-1,scene=null,stop=null,camA=null,busy=false,pend=null,dir=1;
+ $('#t3Dots',el).innerHTML=SC.map((s,i)=>'<button aria-label="'+s.t+'" data-i="'+i+'"></button>').join('');
+ const R=(a,b)=>a+Math.random()*(b-a),EASE='cubic-bezier(.65,0,.35,1)';
+ const pieces=(sc,S)=>{const max=PH?14:26;let ps=[...sc.querySelectorAll(S.pieces||'[data-in]')].filter(p=>p.offsetWidth&&!([...sc.querySelectorAll(S.pieces||'[data-in]')].some(q=>q!==p&&q.contains(p))));return ps.slice(0,max);};
+ const sRect=()=>stage.getBoundingClientRect();
+ const centre=(p,s)=>{const r=p.getBoundingClientRect();return [r.left+r.width/2-(s.left+s.width/2),r.top+r.height/2-(s.top+s.height/2)];};
+ /* fit: desktop shows the whole screen; a phone fits the width and lets the camera travel */
+ const fit=(sc,S)=>{const box=$('.t3-box',sc),sw=stage.clientWidth,sh=stage.clientHeight;const w=PH?S.pw||S.w:S.w,h=S.h;const k=PH?Math.min(sw/w,1.1):Math.min(sw/w,sh/h,1.25);
+  box.style.width=w+'px';box.style.height=h+'px';box.style.transform='translate(-50%,-50%) scale('+k+')';S._k=k;S._vw=sw/k;S._vh=sh/k;S._W=w;S._H=h;};
+ const lpos=(t,cam)=>{let x=0,y=0,e=t;while(e&&e!==cam){x+=e.offsetLeft||0;y+=e.offsetTop||0;e=e.offsetParent;}return [x+t.offsetWidth/2,y+t.offsetHeight/2,t.offsetWidth,t.offsetHeight];};
+ /* a camera view centres a target, zoomed a little, never past the edges of the screen */
+ const view=(cam,S,sel)=>{const W=S._W,H=S._H,vw=S._vw,vh=S._vh;let cx=W/2,cy=H/2,s=1;const t=sel&&cam.querySelector(sel);
+  if(t){const p=lpos(t,cam);cx=p[0];cy=p[1];s=PH?1:Math.max(1,Math.min(1.12,.85*Math.min(vw/p[2],vh/p[3])));}
+  const mx=Math.max(0,W/2-vw/(2*s)),my=Math.max(0,H/2-vh/(2*s));const tx=Math.max(-mx,Math.min(mx,W/2-cx)),ty=Math.max(-my,Math.min(my,H/2-cy));
+  const ry=PH?0:Math.max(-3,Math.min(3,tx/W*-10)),rx=PH?0:Math.max(-3,Math.min(3,ty/H*8));
+  return 'perspective(1800px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) scale('+s.toFixed(3)+') translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px)';};
+ /* the camera path: one smooth looping animation, hold then glide, starting from where the screen assembled */
+ const camPath=(sc,S)=>{if(camA){try{camA.cancel();}catch(e){}camA=null;}const cam=$('.t3-cam',sc);const list=(PH?S.pcam:S.cam)||[];if(!cam)return;
+  const views=PH?list.map(x=>view(cam,S,x)):[view(cam,S,null)].concat(list.slice(1).flatMap(x=>[view(cam,S,x),view(cam,S,null)]));
+  cam.style.transform=views[0]||'none';if(V45.reduce||views.length<2)return;
+  const seq=PH?views.concat([views[0]]):views.concat([views[0]]),n=seq.length-1,hold=.42;const kf=[];seq.forEach((v,i)=>{if(i<n){kf.push({transform:v,offset:i/n,easing:'linear'});kf.push({transform:v,offset:(i+hold)/n,easing:EASE});}else kf.push({transform:v,offset:1});});
+  camA=cam.animate(kf,{duration:n*(PH?3600:4200),iterations:Infinity});};
+ /* leave: pieces drift outwards and back in depth, turning slightly, fading; the further out, the sooner */
+ const leave=(sc,S)=>{const s=sRect(),ps=pieces(sc,S);if(camA){camA.pause();}let maxD=1;const inf=ps.map(p=>{const c=centre(p,s);const d=Math.hypot(c[0],c[1]);maxD=Math.max(maxD,d);return [p,c,d];});
+  inf.forEach(([p,c,d])=>{p.style.willChange='transform,opacity';const k=PH?.5:.7;p.animate([{transform:'none',opacity:1},{transform:'translate3d('+(c[0]*k+dir*-60)+'px,'+(c[1]*k)+'px,'+R(-700,-400)+'px) rotateX('+R(-35,35)+'deg) rotateY('+(dir*-R(20,50))+'deg) rotateZ('+R(-12,12)+'deg)',opacity:0}],{duration:PH?560:680,delay:(1-d/maxD)*(PH?80:140),easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});});
+  sc.animate([{opacity:1},{opacity:0}],{duration:200,delay:PH?560:700,fill:'forwards'});};
+ /* arrive: pieces come forward out of depth into their places, centre first */
+ const arrive=(sc,S)=>{if(V45.reduce)return 0;const s=sRect(),ps=pieces(sc,S);let maxD=1;const inf=ps.map(p=>{const c=centre(p,s);const d=Math.hypot(c[0],c[1]);maxD=Math.max(maxD,d);return [p,c,d];});const D=PH?820:1000,ST=PH?200:320;
+  inf.forEach(([p,c,d])=>{const k=PH?.35:.5;p.style.willChange='transform,opacity';const a=p.animate([{transform:'translate3d('+(-c[0]*k+dir*80)+'px,'+(-c[1]*k)+'px,-650px) rotateX('+R(-30,30)+'deg) rotateY('+(dir*R(25,45))+'deg) rotateZ('+R(-10,10)+'deg)',opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:D,delay:(d/maxD)*ST,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});a.onfinish=()=>{p.style.willChange='';};});return D+ST;};
+ const mk=i=>{const S=SC[i];const sc=document.createElement('div');sc.className='t3-scene t3-'+S.k;const box=document.createElement('div');box.className='t3-box';const cam=document.createElement('div');cam.className='t3-cam';
+  const w=PH?(S.pw||S.w):S.w;cam.style.width=w+'px';if(!PH||S.phh)cam.style.height=(PH?S.phh:S.h)+'px';box.appendChild(cam);sc.appendChild(box);stage.appendChild(sc);
+  if(PH){S._w0=S._w0||S.w;S._h0=S._h0||S.h;}let st=null;try{st=S.build(cam);}catch(e){console.warn('v45 tour',S.k,e);}
+  if(PH){V45T.phoneFix(S.k,cam,S);cam.style.width=w+'px';if(S.phh){S.h=S.phh;cam.style.height=S.h+'px';}else{cam.style.height='auto';S.h=Math.max(300,cam.scrollHeight);cam.style.height=S.h+'px';}}
+  fit(sc,S);return [sc,st];};
+ const setCopy=(i,S)=>{$('.t3-n',el).textContent=String(i+1).padStart(2,'0')+' / '+String(SC.length).padStart(2,'0');$('.t3-t',el).textContent=S.t;$('.t3-d',el).textContent=S.d;$('.t3-note',el).textContent='';$('.t3-note',el).classList.remove('on');
+  $('.t3-ag2',el).innerHTML=S.ag.map(k=>'<span class="vt-chip"><img src="'+img(k)+'" alt="">'+AG[k].n+'</span>').join('');const cp=$('.t3-copy',el);cp.classList.remove('in');void cp.offsetWidth;cp.classList.add('in');
+  $$('#t3Dots button',el).forEach((b,j)=>b.classList.toggle('on',j===i));$('#t3Back',el).disabled=i===0;$('#t3Next',el).textContent=S.last?'Go to Home':'Next';};
+ const show=i=>{if(i<0)return;if(i>=SC.length){end();return;}if(busy){pend=i;return;}busy=true;dir=i>=cur?1:-1;const S=SC[i],prev=scene,prevStop=stop,PS=SC[cur];
+  if(prev){leave(prev,PS);setTimeout(()=>{if(prevStop)try{prevStop();}catch(e){}prev.remove();},PH?800:920);}
+  const go=()=>{const r=mk(i);scene=r[0];stop=r[1];cur=i;setCopy(i,S);camPath(scene,S);const t=arrive(scene,S);if(camA){camA.pause();setTimeout(()=>{if(camA&&!hover)camA.play();},t+200);}
+   setTimeout(()=>{busy=false;if(pend!=null){const q=pend;pend=null;show(q);}},Math.min(700,t));};
+  if(prev)setTimeout(go,PH?260:340);else go();};
+ let hover=false;stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;camA&&camA.pause();}});stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;camA&&!busy&&camA.play();}});
+ const end=()=>{if(camA)try{camA.cancel();}catch(e){}if(stop)try{stop();}catch(e){}el.classList.remove('on');setTimeout(()=>el.remove(),350);removeEventListener('keydown',key);removeEventListener('resize',rs);closeAll();try{V3.page('home',1);}catch(e){}setTimeout(()=>toast('Your team is ready. Welcome to Pharma Cold Chain Record.'),400);};
+ const nx=()=>pend!=null?pend:cur;const next=()=>{if(SC[nx()]&&SC[nx()].last)end();else show(nx()+1);},back=()=>show(nx()-1);
+ const key=e=>{if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')back();};let rt=null;const rs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(scene){fit(scene,SC[cur]);camPath(scene,SC[cur]);}},200);};
+ addEventListener('keydown',key);addEventListener('resize',rs);
+ $('#t3Next',el).onclick=next;$('#t3Back',el).onclick=back;$('#t3Skip',el).onclick=end;$$('#t3Dots button',el).forEach(b=>b.onclick=()=>show(+b.dataset.i));
+ let sx=null,sy=null;stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});stage.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(d)>50&&Math.abs(d)>Math.abs(dy))(d<0?next:back)();sx=null;});
+ show(0);};
+V45X.tour=V45T.open;
+
+(function(){const css=`
+#v45t3.t3d .t3-stage{perspective:none;border-radius:22px}
+#v45t3.t3d .t3-scene{transform-style:preserve-3d;perspective:1400px}
+#v45t3.t3d .t3-box>.t3-cam{transition:none!important;rotate:none!important;transform-origin:50% 50%;transform-style:preserve-3d}
+#v45t3.t3d .t3-cam *{backface-visibility:visible}
+#v45t3.t3d .t3-bfeed,#v45t3.t3d .t3-bi,#v45t3.t3d .t3-bh{opacity:1!important;animation:none!important}
+.t3-ccr{position:absolute;left:0;top:0;width:100%}.t3-ccr>div{width:100%}
+.t3-ccr .cc-2>*{max-height:520px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.t3-ccr .t3-lit{background:rgba(198,255,52,.05);border-radius:12px;transition:background .5s}
+.t3-fin{position:absolute;left:0;top:0;width:1000px;height:100%;animation:t3pan 11s cubic-bezier(.65,0,.35,1) infinite alternate}
+@keyframes t3pan{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(-580px)}}
+/* phone */
+#v45t3.ph .t3-b{padding-left:16px;padding-right:16px}
+#v45t3.ph .t3-stage{border:1px solid var(--edge);background:rgba(14,17,13,.35)}
+#v45t3.ph .t3-sat{flex-direction:column!important;align-items:center!important;text-align:center!important;width:140px!important;gap:2px!important}
+#v45t3.ph .t3-sat .s2-t{text-align:center!important}#v45t3.ph .t3-sat .s2-t small{display:none}#v45t3.ph .t3-sat .s2-t b{font-size:13px!important;white-space:nowrap;max-width:136px;overflow:hidden;text-overflow:ellipsis}
+#v45t3.ph .t3-ag img{width:64px;height:64px}#v45t3.ph .t3-ae{width:96px}
+#v45t3.ph .t3-bfeed{position:relative;left:0;top:0;width:420px;padding:14px}
+#v45t3.ph .t3-bi{grid-template-columns:12px minmax(0,1fr)}#v45t3.ph .t3-bi .mini{grid-column:2;justify-self:start}
+#v45t3.ph .t3-stats{position:relative!important;bottom:auto!important;margin-top:12px!important;flex-wrap:wrap}
+#v45t3.ph .t3-flow2{position:relative;width:420px;height:330px;overflow:hidden}
+#v45t3.ph .t3-flow2+.t3-rows{position:relative;top:auto;width:420px;grid-template-columns:1fr;margin-top:12px}
+#v45t3.ph .t3-charts{position:relative;grid-template-columns:1fr!important;width:420px}
+#v45t3.ph .t3-kb{position:relative}
+#v45t3.ph .t3-track{position:relative}#v45t3.ph .t3-lanes{grid-template-columns:repeat(2,minmax(0,1fr))!important;height:auto}
+#v45t3.ph .t3-lanes .lane{max-height:330px;overflow:hidden}
+#v45t3.ph .t3-prof{position:relative}#v45t3.ph .t3-prof .ag-grid{width:420px!important;display:block}
+#v45t3.ph .t3-ccr{position:relative}#v45t3.ph .t3-ccr .cc-2>*{max-height:400px}
+#v45t3.ph .t3-copy.in>*{animation-duration:.4s}
+`;const s=document.createElement('style');s.id='v45t3fcss';s.textContent=css;document.head.appendChild(s);})();
+
+</script>
 </body></html>
