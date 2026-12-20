@@ -7059,7 +7059,7 @@ V45X.tour=function(){const old=document.getElementById('v45tr');if(old)old.remov
   requestAnimationFrame(f);})(performance.now());
  show(0);};
 /* take the tour again, from the settings menu */
-(function(){const tv=toggleVMenu;toggleVMenu=function(e){const r=tv.apply(this,arguments);setTimeout(()=>{const m=document.getElementById('vmenu');if(!m||m.dataset.k==='v'||m.querySelector('#v45tour'))return;const h=m.querySelector('[data-a="help"]');if(!h)return;h.insertAdjacentHTML('beforebegin','<button class="vopt" id="v45tour">Take the tour</button>');m.querySelector('#v45tour').onclick=ev=>{ev.stopPropagation();m.remove();V45X.tour();};},70);return r;};})();
+(function(){const tv=toggleVMenu;toggleVMenu=function(e){const r=tv.apply(this,arguments);setTimeout(()=>{const m=document.getElementById('vmenu');if(!m||m.dataset.k==='v'||m.querySelector("#v45tourb"))return;const h=m.querySelector('[data-a="help"]');if(!h)return;h.insertAdjacentHTML('beforebegin','<button class="vopt" id="v45tourb">Take the tour</button>');m.querySelector("#v45tourb").onclick=ev=>{ev.stopPropagation();m.remove();V45X.tour();};},70);return r;};})();
 
 (function(){const css=`
 .v45-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-top:10px}
@@ -7708,7 +7708,7 @@ V45X.tour=V45T.open;
  /* Slide 1: the construct fills the screen and the six ways in sit around it, as on Home */
  const home=by('home');
  home.post=function(b){if(V45T.phone())return;const pos=[[30,100],[10,270],[30,440],[676,100],[696,270],[676,440]];let l='';
-  $$('.t3-sat',b).forEach((s,i)=>{if(!pos[i])return;s.style.left=pos[i][0]+'px';s.style.top=pos[i][1]+'px';const x1=i<3?pos[i][0]+116:pos[i][0]-4,y1=pos[i][1]+50;l+='<path class="t3-ln" d="M'+x1+','+y1+' Q'+(i<3?360:620)+','+(y1+(300-y1)*.4)+' '+(i<3?420:560)+',300"/>';});
+  $$('.t3-sat',b).forEach((s,i)=>{if(!pos[i])return;s.style.left=pos[i][0]+'px';s.style.top=pos[i][1]+'px';const x1=i<3?pos[i][0]+116:pos[i][0]-4,y1=pos[i][1]+50;l+='<path class="t3-ln" d="M'+x1+','+y1+' Q'+(i<3?300:520)+','+(y1+(300-y1)*.4)+' '+(i<3?340:470)+',300"/>';});
   const L=$('.t3-lines',b);if(L)L.innerHTML=l;};
  /* Slide 10: the construct whole, Aether in front */
  /* Slide 6: the charts draw themselves once the slide lands, and again every few seconds */
@@ -7748,7 +7748,7 @@ V45X.tour=V45T.open;
 })();
 
 (function(){const css=`
-.t3s-home .t3-twin{left:0!important;top:0!important;width:980px!important;height:600px!important}
+.t3s-home .t3-twin{left:95px!important;top:0!important;width:620px!important;height:600px!important}
 .t3s-home .t3-sat{z-index:3}.t3s-home .t3-lines{z-index:2}
 .t3s-end .t3-twin{left:0!important;top:0!important;width:700px!important;height:600px!important}
 .t3s-end .t3-ready{top:72%}
@@ -7778,12 +7778,15 @@ V45X.tour=V45T.open;
 /* v4.5.7 · the construct whole: each tour host tells the construct's camera how far back to stand */
 (function(){const SC=V45T.SC,by=k=>SC.find(s=>s.k===k);
  const tz=(b,ph,dk)=>{const t=$('.t3-twin',b);if(t)t.dataset.tz=String(V45T.phone()?ph:dk);};
- const hb=by('home').build;by('home').build=function(b){b.insertAdjacentHTML('afterbegin','');const r=hb.call(this,b);tz(b,1.4,1.12);return r;};
+ const hb=by('home').build;by('home').build=function(b){b.insertAdjacentHTML('afterbegin','');const r=hb.call(this,b);tz(b,1.4,1.0);return r;};
  const eb=by('end').build;by('end').build=function(b){const r=eb.call(this,b);tz(b,1.25,1.22);return r;};
  /* phone: dashed links from each way in to the construct, as on Home */
  const pf=V45T.phoneFix;V45T.phoneFix=function(k,b,S){const r=pf(k,b,S);if(k==='home'){const ys=[30,190,350];let d='';ys.forEach(y=>{const yy=y+46;d+='<path class="t3-ln" d="M100,'+yy+' Q150,'+(yy+(250-yy)*.35)+' 178,'+(250+(yy-250)*.25)+'"/><circle cx="100" cy="'+yy+'" r="2.6" fill="#A8E01F"/>';d+='<path class="t3-ln" d="M320,'+yy+' Q270,'+(yy+(250-yy)*.35)+' 242,'+(250+(yy-250)*.25)+'"/><circle cx="320" cy="'+yy+'" r="2.6" fill="#A8E01F"/>';});
   b.insertAdjacentHTML('beforeend','<svg class="t3-lines t3-plines" viewBox="0 0 420 500" style="position:absolute;left:0;top:0;width:420px;height:500px;z-index:2;pointer-events:none">'+d+'</svg>');}return r;};
 })();
+
+(function(){const css=`@media (max-width:900px){#top .acct .avatar{display:grid!important;place-items:center;width:38px;height:38px;flex:0 0 38px;margin-left:8px;font-size:12px}}`;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);})();
+(function(){const by=k=>V45T.SC.find(s=>s.k===k);by('home').cam=[];by('end').cam=[];by('home').pcam=[];by('end').pcam=[];})();
 
 </script>
 </body></html>
