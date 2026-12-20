@@ -7578,6 +7578,7 @@ V45T.open=function(){const old=document.getElementById('v45t3');if(old)old.remov
  const EASE='cubic-bezier(.7,0,.3,1)';
  const top=(list)=>list.filter(p=>!list.some(q=>q!==p&&q.contains(p)));
  const pieces=(sc,S)=>{if(!S.pieces)return [];const all=[...sc.querySelectorAll(S.pieces)].filter(p=>p.offsetWidth>4&&p.offsetHeight>4);return top(all).slice(0,PH?16:28);};
+ const baseT=p=>{const t=getComputedStyle(p).transform;return (!t||t==='none')?'':' '+t;};
  const rect=p=>{const r=p.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:Math.max(8,r.width),h:Math.max(8,r.height),f:r.width/(p.offsetWidth||r.width||1)||1};};
  const order=a=>a.slice().sort((p,q)=>(Math.round(p.r.y/40)-Math.round(q.r.y/40))||(p.r.x-q.r.x));
  /* fit: desktop shows the whole screen; a phone shows the whole screen too, at the largest size that fits */
@@ -7599,7 +7600,7 @@ V45T.open=function(){const old=document.getElementById('v45t3');if(old)old.remov
  const axis=(dx,dy)=>{const L=Math.hypot(dx,dy);if(L<30)return [0,1];return [-dy/L,dx/L];};
  const cl=v=>Math.max(.15,Math.min(6,v));
  /* the morph */
- const morph=(prev,PS,next,S)=>{anims.forEach(a=>{try{a.cancel();}catch(e){}});anims=[];
+ const morph=(prev,PS,next,S)=>{anims.forEach(a=>{try{a.cancel();}catch(e){}});anims=[];const my=anims;
   const sr=stage.getBoundingClientRect();
   let A=prev?pieces(prev,PS).map(p=>({p,r:rect(p)})):[];const B=pieces(next,S).map(p=>({p,r:rect(p)}));
   const virt=!A.length;if(virt){/* the first screen grows out of one point */A=[{p:null,r:{x:sr.left+sr.width/2,y:sr.top+sr.height/2,w:24,h:24,f:1}}];}
@@ -7607,22 +7608,22 @@ V45T.open=function(){const old=document.getElementById('v45t3');if(old)old.remov
   const z=PH?90:140,lift=PH?1.04:1.06;
   if(RM){next.animate([{opacity:0},{opacity:1}],{duration:250});if(prev)prev.remove();return 260;}
   /* incoming: each new piece starts as the old piece it is paired with */
-  Bo.forEach((b,j)=>{const a=Ao[Math.min(Ao.length-1,Math.floor(j*Ao.length/Math.max(1,Bo.length)))].r,f=b.r.f;const dx=(a.x-b.r.x)/f,dy=(a.y-b.r.y)/f,sx=cl(a.w/b.r.w),sy=cl(a.h/b.r.h);const ax=axis(dx,dy);const ang=dir*70;
-   const L=(t)=>[dx*(1-t),dy*(1-t),sx+(1-sx)*t,sy+(1-sy)*t];const m1=L(.45),m2=L(.62);const kf=[{transform:T(dx,dy,sx,sy,ax[0],ax[1],-ang,0),opacity:0,offset:0},{transform:T(m1[0],m1[1],m1[2]*lift,m1[3]*lift,ax[0],ax[1],-ang*.55,z),opacity:0,offset:.4},{transform:T(m2[0],m2[1],m2[2]*lift,m2[3]*lift,ax[0],ax[1],-ang*.32,z*.7),opacity:1,offset:.62},{transform:'none',opacity:1,offset:1}];
+  Bo.forEach((b,j)=>{const bt=baseT(b.p);const a=Ao[Math.min(Ao.length-1,Math.floor(j*Ao.length/Math.max(1,Bo.length)))].r,f=b.r.f;const dx=(a.x-b.r.x)/f,dy=(a.y-b.r.y)/f,sx=cl(a.w/b.r.w),sy=cl(a.h/b.r.h);const ax=axis(dx,dy);const ang=dir*70;
+   const L=(t)=>[dx*(1-t),dy*(1-t),sx+(1-sx)*t,sy+(1-sy)*t];const m1=L(.45),m2=L(.62);const kf=[{transform:T(dx,dy,sx,sy,ax[0],ax[1],-ang,0),opacity:0,offset:0},{transform:T(m1[0],m1[1],m1[2]*lift,m1[3]*lift,ax[0],ax[1],-ang*.55,z),opacity:0,offset:.4},{transform:T(m2[0],m2[1],m2[2]*lift,m2[3]*lift,ax[0],ax[1],-ang*.32,z*.7),opacity:1,offset:.62},{transform:(bt||'none'),opacity:1,offset:1}];kf.forEach(k=>{if(k.offset<1)k.transform+=bt;});
    const x=b.p.animate(kf,{duration:D,delay:j*STG,easing:EASE,fill:'both'});anims.push(x);});
   /* outgoing: each old piece travels towards the new piece it becomes and turns away at the midpoint */
   if(!virt)Ao.forEach((a,i)=>{const b=Bo.length?Bo[Math.min(Bo.length-1,Math.floor(i*Bo.length/Ao.length))].r:{x:sr.left+sr.width/2,y:sr.top+sr.height/2,w:20,h:20};const f=a.r.f;const dx=(b.x-a.r.x)/f,dy=(b.y-a.r.y)/f,sx=cl(b.w/a.r.w),sy=cl(b.h/a.r.h);const ax=axis(dx,dy);const ang=dir*70;
    const j=Math.min(Bo.length-1,Math.floor(i*Bo.length/Ao.length));
-   const L=(t)=>[dx*t,dy*t,1+(sx-1)*t,1+(sy-1)*t];const m1=L(.38),m2=L(.6);a.p.animate([{transform:'none',opacity:1,offset:0},{transform:T(m1[0],m1[1],m1[2]*lift,m1[3]*lift,ax[0],ax[1],ang*.35,z*.7),opacity:1,offset:.38},{transform:T(m2[0],m2[1],m2[2]*lift,m2[3]*lift,ax[0],ax[1],ang*.6,z),opacity:0,offset:.6},{transform:T(dx,dy,sx,sy,ax[0],ax[1],ang,0),opacity:0,offset:1}],{duration:D,delay:Math.max(0,j)*STG,easing:EASE,fill:'both'});});
+   const L=(t)=>[dx*t,dy*t,1+(sx-1)*t,1+(sy-1)*t];const m1=L(.38),m2=L(.6);const at=baseT(a.p);a.p.animate([{transform:(at||'none'),opacity:1,offset:0},{transform:T(m1[0],m1[1],m1[2]*lift,m1[3]*lift,ax[0],ax[1],ang*.35,z*.7)+at,opacity:1,offset:.38},{transform:T(m2[0],m2[1],m2[2]*lift,m2[3]*lift,ax[0],ax[1],ang*.6,z)+at,opacity:0,offset:.6},{transform:T(dx,dy,sx,sy,ax[0],ax[1],ang,0)+at,opacity:0,offset:1}],{duration:D,delay:Math.max(0,j)*STG,easing:EASE,fill:'both'});});
   /* the frames of the screens cross over while the pieces are mid-turn */
   if(prev){prev.style.pointerEvents='none';prev.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:D,easing:'ease',fill:'forwards'});}
   next.animate([{opacity:0},{opacity:0,offset:.38},{opacity:1}],{duration:D*.75,easing:'ease',fill:'backwards'});
   /* then what is inside each piece settles in */
-  if(S.kids){[...next.querySelectorAll(S.kids)].slice(0,40).forEach((k,i)=>{anims.push(k.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:480,delay:D*.62+Math.min(i,16)*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));});}
+  if(S.kids){[...next.querySelectorAll(S.kids)].slice(0,40).forEach((k,i)=>{const kt=baseT(k);anims.push(k.animate([{opacity:0,transform:'translateY(10px)'+kt},{opacity:1,transform:(kt||'none')}],{duration:480,delay:D*.62+Math.min(i,16)*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));});}
   const total=D+Math.min(Bo.length,24)*STG;
   setTimeout(()=>{if(prev)prev.remove();},total+60);
   /* make sure everything is drawn plainly once the morph is over */
-  setTimeout(()=>{anims.forEach(a=>{try{a.finish();a.cancel();}catch(e){}});anims=[];},total+900);
+  setTimeout(()=>{my.forEach(a=>{try{a.finish();a.cancel();}catch(e){}});if(anims===my)anims=[];},total+900);
   return total;};
  const mk=i=>{const S=SC[i];const sc=document.createElement('div');sc.className='t3-scene t3s-'+S.k;const box=document.createElement('div');box.className='t3-box';const cam=document.createElement('div');cam.className='t3-cam';
   const w=PH?(S.pw||S.w):S.w;cam.style.width=w+'px';if(!PH)cam.style.height=S.h+'px';else if(S.phh)cam.style.height=S.phh+'px';box.appendChild(cam);sc.appendChild(box);stage.appendChild(sc);
@@ -7635,9 +7636,10 @@ V45T.open=function(){const old=document.getElementById('v45t3');if(old)old.remov
  const show=i=>{if(i<0)return;if(i>=SC.length){end();return;}if(busy){pend=i;return;}busy=true;dir=i>=cur?1:-1;const S=SC[i],prev=scene,prevStop=stop,PS=SC[cur];
   if(camA){try{camA.pause();}catch(e){}}
   const r=mk(i);scene=r[0];stop=r[1];const ca=camPath(scene,S);cur=i;setCopy(i,S);
-  const t=morph(prev,PS,scene,S);if(prevStop)setTimeout(()=>{try{prevStop();}catch(e){}},t);
+  const t=morph(prev,PS,scene,S);if(prevStop){try{prevStop();}catch(e){}}
   setTimeout(()=>{if(ca&&camA===ca&&!hover)ca.play();},t+500);
-  setTimeout(()=>{busy=false;if(pend!=null){const q=pend;pend=null;show(q);}},Math.max(500,t*.8));};
+  const mine=scene;setTimeout(()=>{if(scene!==mine||!S.onLand)return;try{const s2=S.onLand($('.t3-cam',mine));if(s2){const s1=stop;stop=()=>{try{s1&&s1();}catch(e){}s2();};}}catch(e){console.warn('v45 land',S.k,e);}},t+80);
+  setTimeout(()=>{busy=false;if(pend!=null){const q=pend;pend=null;show(q);}},Math.max(500,t));};
  stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;camA&&camA.pause();}});stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;camA&&!busy&&camA.play();}});
  const end=()=>{if(camA)try{camA.cancel();}catch(e){}if(stop)try{stop();}catch(e){}el.classList.remove('on');setTimeout(()=>el.remove(),350);removeEventListener('keydown',key);removeEventListener('resize',rs);closeAll();try{V3.page('home',1);}catch(e){}setTimeout(()=>toast('Your team is ready. Welcome to Pharma Cold Chain Record.'),400);};
  const nx=()=>pend!=null?pend:cur;const next=()=>{if(SC[nx()]&&SC[nx()].last)end();else show(nx()+1);},back=()=>show(nx()-1);
@@ -7693,6 +7695,85 @@ V45X.tour=V45T.open;
 #v45t3.t3m.ph .ag-meta .agm{grid-template-columns:1fr 1fr!important;gap:6px}#v45t3.t3m.ph .ag-meta .agm small{display:none}#v45t3.t3m.ph .ag-meta .agm>div{padding:8px 10px}
 #v45t3.t3m.ph .t3-ccr{position:relative}#v45t3.t3m.ph .t3-ccr .cc-2>*{max-height:250px}
 `;const s=document.createElement('style');s.id='v45t3gcss';s.textContent=css;document.head.appendChild(s);})();
+
+</script>
+<script>
+/* v45h.js */
+/* v4.5.6 · tour fixes: the construct whole on slides 1 and 10, as on Home; living slides once each lands
+   (charts redraw, files arrive and are graded, the deal moves Disclose → Negotiate, "Needs you" scrolls) */
+(function(){const SC=V45T.SC,by=k=>SC.find(s=>s.k===k);
+ /* run a layout step after each build */
+ SC.forEach(S=>{const ob=S.build;S.build=function(b){const r=ob.call(this,b);try{this.post&&this.post(b);}catch(e){}return r;};});
+
+ /* Slide 1: the construct fills the screen and the six ways in sit around it, as on Home */
+ const home=by('home');
+ home.post=function(b){if(V45T.phone())return;const pos=[[30,100],[10,270],[30,440],[676,100],[696,270],[676,440]];let l='';
+  $$('.t3-sat',b).forEach((s,i)=>{if(!pos[i])return;s.style.left=pos[i][0]+'px';s.style.top=pos[i][1]+'px';const x1=i<3?pos[i][0]+116:pos[i][0]-4,y1=pos[i][1]+50;l+='<path class="t3-ln" d="M'+x1+','+y1+' Q'+(i<3?360:620)+','+(y1+(300-y1)*.4)+' '+(i<3?420:560)+',300"/>';});
+  const L=$('.t3-lines',b);if(L)L.innerHTML=l;};
+ /* Slide 10: the construct whole, Aether in front */
+ /* Slide 6: the charts draw themselves once the slide lands, and again every few seconds */
+ by('section').onLand=function(cam){const go=()=>{try{V45C.anim(cam);}catch(e){}};go();const iv=setInterval(go,6500);return ()=>clearInterval(iv);};
+ /* Slide 7: a new document drops in, Build reads it, it is graded and filed at the top */
+ by('kb').onLand=function(cam){const list=$('.t3-files',cam),drop=$('.t3-drop',cam);if(!list)return;let live=true;const G=['Primary','Supported','Interview','Estimated'];let g=0;
+  const cycle=()=>{if(!live)return;const items=[...list.children];if(items.length<2)return;
+   if(drop)drop.animate([{borderColor:'rgba(198,255,52,.25)',background:'transparent'},{borderColor:'#C6FF34',background:'rgba(198,255,52,.06)',offset:.4},{borderColor:'rgba(198,255,52,.25)',background:'transparent'}],{duration:1100,easing:'ease'});
+   const before=new Map(items.map(x=>[x,x.getBoundingClientRect()]));const last=items[items.length-1];
+   setTimeout(()=>{if(!live)return;list.insertBefore(last,list.firstChild);
+    [...list.children].forEach(x=>{const a=before.get(x),c=x.getBoundingClientRect();if(!a)return;const k=c.width/(x.offsetWidth||c.width)||1;
+     if(x===last){x.animate([{opacity:0,transform:'translateY(-46px) scale(.96)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});}
+     else x.animate([{transform:'translateY('+((a.top-c.top)/k)+'px)'},{transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});});
+    const gr=last.querySelector('.t3-gr');if(gr){gr.style.opacity=0;setTimeout(()=>{if(!live)return;gr.textContent=G[g++%G.length];gr.style.opacity=1;gr.animate([{transform:'scale(1.8) rotate(-8deg)',opacity:0},{transform:'scale(.92)',opacity:1,offset:.7},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
+      last.animate([{boxShadow:'0 0 0 1px #C6FF34, 0 0 18px rgba(198,255,52,.35)'},{boxShadow:'0 0 0 1px rgba(198,255,52,0), 0 0 0 rgba(0,0,0,0)'}],{duration:1400,easing:'ease-out'});
+      V45T.note('Build read it, graded it '+gr.textContent.toLowerCase()+' and filed it. Agents read it only if you allow the folder.');},850);}
+   },500);};
+  cycle();const iv=setInterval(cycle,3200);return ()=>{live=false;clearInterval(iv);};};
+ /* Slide 8: the deal starts in Disclose, Deal Flow proposes the move, it travels to Negotiate and waits for you */
+ const pipe=by('pipe');
+ pipe.build=function(b){const lanes=(V45T.cache.pipe||[[]])[0].slice(1,5).map(l=>l.cloneNode(true));b.innerHTML='<div class="track t3-track" data-in="1"><div class="track-in t3-lanes"></div></div>';const L=$('.t3-lanes',b);lanes.forEach(l=>{$$('button',l).forEach(x=>x.removeAttribute('onclick'));L.appendChild(l);});};
+ pipe.onLand=function(cam){const ls=$$('.t3-lanes .lane',cam);const dl=ls[ls.length-2],nl=ls[ls.length-1];if(!dl||!nl)return;const card=dl.querySelector('.inv'),to=nl.querySelector('.lane-b')||nl,home=card&&card.parentElement;if(!card)return;let live=true,done=false,tm=[];const T=(f,t)=>tm.push(setTimeout(()=>{if(live&&!done)f();},t));
+  const fly=(dest)=>{const a=card.getBoundingClientRect();dest.insertBefore(card,dest.firstChild);const c=card.getBoundingClientRect();const k=c.width/(card.offsetWidth||c.width)||1;card.animate([{transform:'translate('+((a.left-c.left)/k)+'px,'+((a.top-c.top)/k)+'px)'},{transform:'translate('+((a.left-c.left)/k*.5)+'px,'+((a.top-c.top)/k*.5-26)+'px) rotate(-3deg) scale(1.04)',offset:.5},{transform:'none'}],{duration:1100,easing:'cubic-bezier(.65,0,.35,1)'});};
+  const loop=()=>{card.classList.remove('t3-prop','t3-ok');
+   T(()=>{card.classList.add('t3-prop');V45T.note('Deal Flow proposes: Obsidra to Negotiate \u00b7 reason: terms received.');},700);
+   T(()=>{fly(to);},1700);
+   T(()=>{V45T.note('It waits in Negotiate for your confirmation. Tap the card to confirm.');},2900);
+   T(()=>{card.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'}).onfinish=()=>{if(!live||done)return;home.insertBefore(card,home.firstChild);card.classList.remove('t3-prop');card.getAnimations().forEach(a=>a.cancel());card.animate([{opacity:0},{opacity:1}],{duration:400});};},6200);
+   T(loop,7400);};
+  card.style.cursor='pointer';card.onclick=()=>{done=true;tm.forEach(clearTimeout);if(card.parentElement===home)fly(to);card.classList.remove('t3-prop');card.classList.add('t3-ok');V45T.note('Confirmed by you. The move is recorded with its reason; nothing is deleted.');};
+  loop();return ()=>{live=false;tm.forEach(clearTimeout);};};
+ /* Slide 9: "Needs you" scrolls through what waits for you */
+ by('cc').onLand=function(cam){const box=cam.querySelector('.cc-2>*:first-child');if(!box)return;box.classList.add('t3-scroll');let live=true,hold=0,y=0,dirn=1,touched=false,last=performance.now();
+  const stopT=()=>{touched=true;};box.addEventListener('pointerdown',stopT);box.addEventListener('wheel',stopT,{passive:true});box.addEventListener('touchstart',stopT,{passive:true});
+  (function f(now){if(!live)return;const dt=Math.min(50,now-last);last=now;const max=box.scrollHeight-box.clientHeight;if(!touched&&max>4&&!V45.reduce){if(hold>0)hold-=dt;else{y+=dirn*dt*.035;if(y>=max){y=max;dirn=-1;hold=1600;}else if(y<=0){y=0;dirn=1;hold=1400;}box.scrollTop=y;}}requestAnimationFrame(f);})(last);
+  return ()=>{live=false;};};
+})();
+
+(function(){const css=`
+.t3s-home .t3-twin{left:0!important;top:0!important;width:980px!important;height:600px!important}
+.t3s-home .t3-sat{z-index:3}.t3s-home .t3-lines{z-index:2}
+.t3s-end .t3-twin{left:0!important;top:0!important;width:700px!important;height:600px!important}
+.t3s-end .t3-ready{top:72%}
+#v45t3.t3m .t3-ready img{width:130px}
+.t3-ccr .cc-2>.t3-scroll{overflow-y:auto!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent 0,#000 6%,#000 88%,transparent);mask-image:linear-gradient(transparent 0,#000 6%,#000 88%,transparent)}
+.t3-ccr .cc-2>.t3-scroll::-webkit-scrollbar{display:none}
+.inv.t3-prop{outline:2px dashed var(--lime);outline-offset:3px;box-shadow:0 0 22px rgba(198,255,52,.25)}
+.t3-gr{transition:opacity .2s}
+/* phone */
+#v45t3.t3m.ph .t3-stage{border:0!important;background:none!important;border-radius:0!important;overflow:visible}
+#v45t3.t3m.ph .t3-b{overflow:hidden}
+#v45t3.t3m.ph .t3s-home .t3-twin{left:96px!important;top:95px!important;width:228px!important;height:310px!important}
+#v45t3.t3m.ph .t3s-home .t3-sat{width:116px!important}
+#v45t3.t3m.ph .t3s-home .t3-sat .p3{transform:scale(.66)}
+#v45t3.t3m.ph .t3s-home .t3-sat .s2-t b{font-size:13px!important}
+#v45t3.t3m.ph .t3s-home .t3-sat .s2-t small{display:block;font-size:10.5px;color:var(--graph);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:116px}
+#v45t3.t3m.ph .t3s-end .t3-twin{width:420px!important;height:480px!important}
+#v45t3.t3m.ph .t3s-end .t3-ready{top:74%}#v45t3.t3m.ph .t3-ready img{width:96px}
+`;const s=document.createElement('style');s.id='v45t3hcss';s.textContent=css;document.head.appendChild(s);})();
+
+/* phone: the six ways in as on Home, three each side of the construct */
+(function(){const pf=V45T.phoneFix;V45T.phoneFix=function(k,b,S){if(k==='home'){const pos=[[0,30],[0,190],[0,350],[304,30],[304,190],[304,350]];const short=['Context','Agents','Pipeline','Knowledge','Connectors','Command'];
+  $$('.t3-sat',b).forEach((s,i)=>{if(!pos[i])return;s.style.left=pos[i][0]+'px';s.style.top=pos[i][1]+'px';const n=s.querySelector('.s2-t b,.s2-n');if(n&&short[i]){const sn=s.querySelector('.s2-n');if(sn)sn.textContent=short[i];}});
+  const L=$('.t3-lines',b);if(L)L.remove();return;}
+ if(k==='end')return;return pf(k,b,S);};})();
 
 </script>
 </body></html>
