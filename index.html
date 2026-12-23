@@ -3417,8 +3417,8 @@ const C3=window.C3={};
  C3.ins={l:0,b:0};
  function size(snap){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;
   cam.fov=w<700?42:36;
-  S.e0=cam.aspect<.7?1.12:cam.aspect<1?.95:.58;
-  const l=C3.ins.l||0;let [d,look]=solve(w-l,h,S.e0,C3.ins.b||0);d*=1.1;S.base=d;S.tlook=look;S.tox=-l/2;S.vw=w;S.vh=h;
+  const phn=w<700&&cam.aspect<.75;S.e0=phn?.72:cam.aspect<.7?1.12:cam.aspect<1?.95:.58;
+  const l=C3.ins.l||0;let [d,look]=solve(w-l,h,S.e0,C3.ins.b||0);d*=phn?.94:1.1;S.base=d;S.tlook=look;S.tox=-l/2;S.vw=w;S.vh=h;
   if(snap||!S.sized){S.el=S.te=S.e0;S.dist=S.td=d;S.look=look;S.ox=S.tox;S.sized=1;}else{S.td=d;S.te=S.e0;}
   cam.setViewOffset(w,h,S.ox||0,0,w,h);cam.updateProjectionMatrix();}
  C3.setInsets=(l,b,snap)=>{C3.ins={l,b};size(snap);};
@@ -5216,7 +5216,7 @@ addEventListener('resize',()=>{if(V3.homeOn)V3.lines();});
 (function(){const db=V3.drawBrief;V3.drawBrief=function(){db();const h=$('#home');if(h)h.classList.toggle('brief-col',!!V3.briefCol);setTimeout(V3.lines,0);setTimeout(V3.lines,360);};})();
 
 /* ---------- Agents: the activity feed is back; handoffs are calm and clear ---------- */
-apInsets=function(snap){if(!window.C3||!C3.setInsets)return;const p=$('#actp'),mob=V3.mob();const l=(!mob&&!p.classList.contains('col'))?p.offsetWidth+28:0;C3.setInsets(l,mob?52:0,snap);$('#navhint').style.setProperty('--nh-off',(l/2)+'px');};
+apInsets=function(snap){if(!window.C3||!C3.setInsets)return;const p=$('#actp'),mob=V3.mob();const l=(!mob&&!p.classList.contains('col'))?p.offsetWidth+28:0;C3.setInsets(l,mob?(innerWidth<700?88:52):0,snap);$('#navhint').style.setProperty('--nh-off',(l/2)+'px');};
 (function(){const pg=V3.page;V3.page=function(p,keep){pg(p,keep);if(p==='agents'){const a=$('#actp');if(!V3._apSeen){V3._apSeen=1;a.classList.add('col');$('#actpTg').setAttribute('aria-expanded','false');}apRender();setTimeout(()=>apInsets(true),60);}};})();
 V3.handoffsStart=function(){if(V3._hoOn2||!window.C3||!C3.root||!C3.agents)return;V3._hoOn2=1;
  if(C3.ticks)C3.ticks.length=0;$$('.ho-card').forEach(e=>e.remove());$$('#labels .tag.ho').forEach(e=>e.remove());
@@ -7954,6 +7954,31 @@ V3.Twin=function(host){
  return {info:r.info,stop(){live=false;setTimeout(kill,3000);}};
 };
 try{if(document.getElementById('htwin')){if(V3.twin)V3.twin.stop();V3.twin=V3.Twin(document.getElementById('htwin'));}}catch(e){console.warn('v46 construct',e);}
+
+/* ---------- Agents on phone and tablet: the figures strip has room for every word ---------- */
+(function(){const c=document.createElement('style');c.id='v46strip';c.textContent=`
+@media (max-width:900px){
+ body.on-agents .stats-in .st.vlab{flex:0 0 auto;padding-right:16px}
+ body.on-agents .stats-in .vl-s{white-space:nowrap}
+}
+@media (max-width:700px){
+ body.on-agents .stats-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 6px 6px}
+ body.on-agents .stats-in .st{flex-direction:row;align-items:baseline;justify-content:space-between;gap:6px;padding:5px 9px;border-radius:0}
+ body.on-agents .stats-in .st .lbl{font:500 11px var(--f-body);letter-spacing:0;text-transform:none;overflow:visible}
+ body.on-agents .stats-in .st b{font-size:13px!important}
+ body.on-agents .stats-in .st.vlab{grid-column:1/-1;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;margin-bottom:3px;border-bottom:1px solid rgba(244,246,238,.08)}
+ body.on-agents .stats-in .st.vlab .lbl{font-weight:600;white-space:nowrap}
+ body.on-agents .stats-in .st:nth-child(3n+2){border-left:0}
+ body.on-agents .stats-in .vl-s{font-size:10.5px}
+ .tag.ho2{left:50%!important;box-sizing:border-box;max-width:calc(100vw - 32px)!important}
+ body.on-agents .actp,body.on-agents .actp.col{bottom:calc(env(safe-area-inset-bottom,0px) + 128px)!important}
+ body.on-agents .navhint{bottom:calc(env(safe-area-inset-bottom,0px) + 179px)}
+ body.on-agents .zoom{bottom:calc(env(safe-area-inset-bottom,0px) + 215px)}
+}
+@media (min-width:1260px){body.on-agents .stats-in{max-width:1228px}}
+@media (max-width:374px){body.on-agents .stats-in .st{padding-left:6px;padding-right:6px}body.on-agents .stats-in .st .lbl{font-size:10px}body.on-agents .stats-in .vl-s{font-size:9.5px}}
+body.light.on-agents .stats-in .st.vlab{border-bottom-color:rgba(10,11,10,.1)}
+`;document.head.appendChild(c);})();
 
 </script>
 </body></html>
